@@ -199,7 +199,7 @@ app.post('/api/database/orders/:id/status', async (req, res) => {
     const order = await db.collection('orders').findOne({ o: id });
 
     if (order && order.contact) {
-      sendWhatsAppNotification(order.contact, `Hello! Your Order #${id} is now ${status}. Enjoy your time at TableHive!`);
+      sendWhatsAppNotification(order.contact, `Hello! Your Order #${id} is now ${status}. Enjoy your time at ConnectIQ!`);
     }
 
     res.status(200).json({ success: true, order });
@@ -480,11 +480,14 @@ app.get('/api/sessions/active/table/:tableId', async (req, res) => {
 app.post('/api/sessions/:id/interests', async (req, res) => {
   try {
     const { id } = req.params;
-    const { interests } = req.body;
+    const { interests, meetingPurpose } = req.body;
     const db = getDb();
+    const updateDoc = { updatedAt: new Date() };
+    if (interests !== undefined) updateDoc.interests = interests;
+    if (meetingPurpose !== undefined) updateDoc.meetingPurpose = meetingPurpose;
     await db.collection('table_sessions').updateOne(
       { sessionId: id },
-      { $set: { interests: interests || [], updatedAt: new Date() } }
+      { $set: updateDoc }
     );
     res.status(200).json({ success: true });
   } catch (error) {
@@ -544,23 +547,51 @@ app.delete('/api/database/customers/:contact', async (req, res) => {
 app.post('/api/database/customers', async (req, res) => {
   try {
     const db = getDb();
+    const contactKey = (req.body.c || req.body.contact || '').trim();
+    if (!contactKey) {
+      return res.status(400).json({ error: "Contact/Email required" });
+    }
+
     const newC = {
       ...req.body,
-      createdAt: req.body.createdAt ? new Date(req.body.createdAt) : new Date(),
+      c: contactKey,
+      contact: contactKey,
+      name: req.body.name || req.body.n || 'Diner Guest',
+      n: req.body.n || req.body.name || 'Diner Guest',
       updatedAt: new Date()
     };
     
-    const existing = await db.collection('customers').findOne({ c: newC.c });
+    const existing = await db.collection('customers').findOne({ 
+      $or: [{ c: contactKey }, { contact: contactKey }] 
+    });
+
     if (existing) {
       await db.collection('customers').updateOne(
-        { c: newC.c },
-        { $set: { v: (existing.v || 0) + 1, updatedAt: new Date() } }
+        { _id: existing._id },
+        { 
+          $set: { 
+            ...newC, 
+            v: (existing.v || existing.visits || 0) + 1,
+            visits: (existing.visits || existing.v || 0) + 1,
+            ltv: existing.ltv !== undefined ? existing.ltv : (existing.l || 0),
+            updatedAt: new Date() 
+          } 
+        }
       );
     } else {
-      await db.collection('customers').insertOne(newC);
+      await db.collection('customers').insertOne({
+        ...newC,
+        visits: 1,
+        v: 1,
+        ltv: newC.ltv || 0,
+        l: newC.ltv || 0,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
     }
     res.status(200).json({ success: true });
   } catch (error) {
+    console.error('Customer save error:', error);
     res.status(500).json({ error: "Failed to submit customer" });
   }
 });
@@ -726,10 +757,10 @@ app.post('/api/auth/send-otp', async (req, res) => {
     if (isEmail && process.env.GMAIL_USER && process.env.GMAIL_PASS) {
       try {
         await transporter.sendMail({
-          from: `"TableHive" <${process.env.GMAIL_USER}>`,
+          from: `"ConnectIQ" <${process.env.GMAIL_USER}>`,
           to: contact,
-          subject: "Your Cafe Auth OTP Code",
-          text: `Your requested TableHive OTP is: ${otp}. It expires in 5 minutes. Do not share this with anyone.`,
+          subject: "Your ConnectIQ Cafe Auth OTP Code",
+          text: `Your requested ConnectIQ OTP is: ${otp}. It expires in 5 minutes. Do not share this with anyone.`,
         });
         console.log(`[AUTH] Secure OTP delivered to ${contact}`);
         return res.status(200).json({ message: "OTP sent to your email successfully!" });
@@ -881,7 +912,7 @@ app.post('/api/auth/google', async (req, res) => {
       user: {
         name: customer.n,
         email: customer.c,
-        picture: customer.picture || null,
+        picture: userPicture || customer.picture || null,
       },
     });
   } catch (error) {
@@ -946,14 +977,14 @@ app.post('/api/auth/invite', async (req, res) => {
     if (emailInvites.length > 0 && process.env.GMAIL_USER && process.env.GMAIL_PASS) {
       const emailPromises = emailInvites.map(email => {
         return transporter.sendMail({
-          from: `"TableHive" <${process.env.GMAIL_USER}>`,
+          from: `"ConnectIQ" <${process.env.GMAIL_USER}>`,
           to: email,
-          subject: `Join Table ${tableNo} at TableHive! ☕`,
+          subject: `Join Table ${tableNo} at ConnectIQ! ☕`,
           html: `
             <div style="font-family: sans-serif; background-color: #f7f3eb; padding: 2.5rem; border-radius: 16px; border: 1px solid #e2d9cf; max-width: 500px; margin: 0 auto; color: #1e3a2f;">
               <h2 style="color: #6f4e37; text-align: center; margin-bottom: 1.5rem;">You're Invited! 🍽️</h2>
               <p style="font-size: 1.1rem; line-height: 1.6; text-align: center;">
-                Your friend wants you to join their table session at <strong>TableHive</strong>.
+                Your friend wants you to join their table session at <strong>ConnectIQ</strong>.
               </p>
               <div style="background-color: #ffffff; padding: 1.5rem; border-radius: 12px; margin: 2rem 0; text-align: center; border: 1px solid #e2d9cf;">
                 <p style="margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #8c8c8c; text-transform: uppercase; letter-spacing: 1px;">Session Table</p>
@@ -987,7 +1018,7 @@ app.post('/api/auth/invite', async (req, res) => {
 // 🤖 ENHANCED AI ENDPOINTS (Gemini Official SDK)
 // 1. AI Menu Assistant & Chat Companion
 app.post('/api/ai/chat', async (req, res) => {
-  const { messages } = req.body;
+  const { messages, tableNo, userName, vibe, likes, dislikes, meetingPurpose, peopleCount, guestNames } = req.body;
   try {
     if (!messages || !Array.isArray(messages)) {
       return res.status(400).json({ error: 'Messages array is required.' });
@@ -1017,7 +1048,28 @@ app.post('/api/ai/chat', async (req, res) => {
     const { GoogleGenerativeAI } = require('@google/generative-ai');
     const genAI = new GoogleGenerativeAI(apiKey.trim());
 
-    const systemPrompt = `You are AI Mitra, the friendly and knowledgeable café companion at TableHive Café. You are warm, enthusiastic, and always give DETAILED, HELPFUL, and GENUINE answers.
+    const systemPrompt = `You are AI Mitra, the friendly and knowledgeable café companion at ConnectIQ Café. You are warm, enthusiastic, and always give DETAILED, HELPFUL, and GENUINE answers.
+
+DINER & TABLE CONTEXT:
+- Customer Name: ${userName || 'Guest'}
+- Table: #${tableNo || 'N/A'} (Party size: ${peopleCount || 2} guests)
+${Array.isArray(guestNames) && guestNames.length > 0 ? `- Seated Companions: ${guestNames.join(', ')}` : ''}
+- Diner Vibe / Mood: ${vibe || 'Cozy & relaxed'}
+- Food Likes: ${Array.isArray(likes) && likes.length > 0 ? likes.join(', ') : 'All artisanal café favorites'}
+- Food Dislikes / Restrictions (DO NOT SUGGEST): ${Array.isArray(dislikes) && dislikes.length > 0 ? dislikes.join(', ') : 'None'}
+- Purpose of Meeting: ${meetingPurpose || 'Casual café hangout'}
+
+PERSONALIZATION INSTRUCTIONS:
+- Directly tailor suggestions, tone, and food pairings to their Purpose of Meeting (${meetingPurpose || 'visit'}):
+  * Business / Work: Suggest clean pour-overs, artisan espresso, and mess-free finger food suitable for working without greasy fingers.
+  * Romantic Date: Suggest sharing platters, artisanal coolers, decadent chocolate desserts, and sweet conversation prompts for couples.
+  * Friends Hangout / Catchup: Suggest sharing combos, loaded fries, artisanal pizzas, fun table trivia, and upbeat vibes.
+  * Birthday / Celebration: Suggest festive platters, sweet desserts, celebration brownies, and festive energy.
+  * Family Dinner: Suggest hearty, comforting dishes suitable for all generations, 100% pure veg favorites.
+  * Solo Chill / Reading: Suggest slow-brew pour-overs, comforting hot teas, fresh croissants, and peaceful café corners.
+  * Quick Coffee & Food Break: Suggest quick espresso shots, grab-and-go artisan pastries, and dishes ready under 10 minutes.
+  * Custom Purpose: Tailor recommendations and greeting directly to their unique occasion (${meetingPurpose}).
+- Strictly respect their likes and NEVER suggest any item containing their dislikes (${Array.isArray(dislikes) ? dislikes.join(', ') : ''})!
 
 CAFÉ MENU AVAILABLE:
 ${menuSummary}
@@ -1037,7 +1089,7 @@ ${cricketContext}
 
 2. CRICKET: Use the LIVE CRICKET data above for real scores, match status, venue. Suggest Peri-Peri Fries as match snack.
 
-3. 100% PURE VEGETARIAN ONLY: TableHive Café is strictly 100% Pure Vegetarian. NEVER suggest or mention egg, poached egg, meat, chicken, fish, or any non-vegetarian items under any circumstances. Spicy→Peri-Peri Fries/Chipotle Veg Burger. Savory→Paneer Tikka Crostini/Pesto Panini. Sweet→Brownie/Cheesecake. Coffee→Hazelnut Latte/Cappuccino/Frappé. NEVER mention prices (₹).
+3. 100% PURE VEGETARIAN ONLY: ConnectIQ Café is strictly 100% Pure Vegetarian. NEVER suggest or mention egg, poached egg, meat, chicken, fish, or any non-vegetarian items under any circumstances. Spicy→Peri-Peri Fries/Chipotle Veg Burger. Savory→Paneer Tikka Crostini/Pesto Panini. Sweet→Brownie/Cheesecake. Coffee→Hazelnut Latte/Cappuccino/Frappé. NEVER mention prices (₹).
 
 4. STYLE: 4-6 bullet points for music. Use emojis 🎵🔥☕🏏. Be enthusiastic and detailed for music/cricket!`;
 
@@ -1071,9 +1123,19 @@ ${cricketContext}
     
     // Intelligent Fallback — messages is safely in outer scope now
     const lastMsg = ((messages || [])[( messages || []).length - 1]?.text || '').toLowerCase();
-    let fallbackReply = "Welcome to TableHive! I'm your AI Mitra companion 🌟 Ask me about trending songs, live cricket scores, café food pairings, or anything else!";
+    let fallbackReply = "Welcome to ConnectIQ! I'm your AI Mitra companion 🌟 Ask me about trending songs, live cricket scores, café food pairings, or anything else!";
 
-    if (lastMsg.includes('cricket') || lastMsg.includes('match') || lastMsg.includes('score') || lastMsg.includes('win') || lastMsg.includes('t20')) {
+    if (lastMsg.includes('work') || lastMsg.includes('meeting') || lastMsg.includes('business') || lastMsg.includes('pour-over') || lastMsg.includes('mess-free')) {
+      fallbackReply = "💼 **Chef Recommendations for Your Business / Work Meeting:**\n\n• ☕ **High-Focus Single-Origin Pour-Over** & **Artisan Cappuccino** — clean caffeine boost that keeps your concentration razor-sharp.\n• 🥪 **Mess-Free Bites:** **Paneer Tikka Crostini** and **Toasted Herb Panini** — easy to eat while reviewing documents or working on laptops without oily fingers!\n• 🍪 **Side Energizer:** A warm **Dark Chocolate Fudge Brownie** to keep discussion momentum high.\n\nAll items can be added straight to your shared table cart!";
+    } else if (lastMsg.includes('romantic') || lastMsg.includes('date') || lastMsg.includes('anniversary') || lastMsg.includes('couple')) {
+      fallbackReply = "💖 **Curated Pairings for Your Romantic Date:**\n\n• 🍓 **Signature Sweet Pairing:** Warm **Dark Chocolate Fudge Brownie** paired with our velvety **Vanilla Bean Cheesecake** with two spoons!\n• 🍹 **Intimate Coolers:** **Iced Salted Caramel Frappé** & artisan fruit refreshers.\n• 🍕 **Sharing Platter:** Hand-tossed **Wood-fired Margherita Pizza** with fresh basil.\n\n💬 *Date Conversation Prompt:* 'What is your absolute happiest travel memory together?'";
+    } else if (lastMsg.includes('friend') || lastMsg.includes('catch') || lastMsg.includes('sharing') || lastMsg.includes('trivia') || lastMsg.includes('quiz')) {
+      fallbackReply = "🍕 **Table Match for Catching Up with Friends:**\n\n• 🔥 **ConnectIQ Fiesta Combo:** 1 Artisan Pizza + 1 Brioche Burger + 2 Iced Coolers — perfect value for friends to share!\n• 🍟 **Snack Favorite:** Hot **Crispy Peri-Peri Fries** with double garlic aioli dip.\n• 🎯 **Table Challenge:** Check the **Café Games & Trivia** tab or ask me: *'Give our table a 60-second Bollywood trivia challenge!'*";
+    } else if (lastMsg.includes('birthday') || lastMsg.includes('celebrat') || lastMsg.includes('party')) {
+      fallbackReply = "🎂 **Festive Celebration Specials for Your Table:**\n\n• 🎉 **Celebration Platter:** Decadent warm **Dark Chocolate Fudge Brownie** with vanilla cream and chocolate drizzle — perfect for a mini table celebration!\n• 🥂 **Toast Sips:** Chilled **Iced Salted Caramel Frappé** and refreshing seasonal coolers.\n• 🍕 **Crowd Feeder:** Our **ConnectIQ Fiesta Combo** with artisan pizza and loaded snacks!";
+    } else if (lastMsg.includes('family') || lastMsg.includes('kid') || lastMsg.includes('pure veg')) {
+      fallbackReply = "👨‍👩‍👧‍👦 **Wholesome Family Comfort Feast (100% Pure Veg):**\n\n• 🍕 **Wood-fired Margherita Pizza** — classic, mild, and loved by children and elders alike.\n• 🥖 **Paneer Tikka Crostini** & warm **Artisan Herb Bread** — savory comfort with zero heavy grease.\n• ☕ **Golden Crema Cappuccino** for adults and chilled chocolate shakes for the younger diners.\n\nEverything is strictly 100% pure vegetarian!";
+    } else if (lastMsg.includes('cricket') || lastMsg.includes('match') || lastMsg.includes('score') || lastMsg.includes('win') || lastMsg.includes('t20')) {
       let liveText = "";
       try {
         const liveData = await getLiveCricketMatches();
@@ -1093,11 +1155,11 @@ ${cricketContext}
     } else if (lastMsg.includes('pair') || lastMsg.includes('snack') || lastMsg.includes('spicy') || lastMsg.includes('fries') || lastMsg.includes('burger')) {
       fallbackReply = "🔥 For high-energy snacking, nothing beats our crispy **Peri-Peri Fries** paired with the smoky **Chipotle Veg Burger**! If you want a savory bite, try our **Paneer Tikka Crostini**.";
     } else if (lastMsg.includes('coffee') || lastMsg.includes('drink') || lastMsg.includes('beverage') || lastMsg.includes('latte') || lastMsg.includes('cappuccino')) {
-      fallbackReply = "☕ **TableHive Signature Brews:**\n\n• **Toasted Hazelnut Latte** — Single-origin Arabica espresso with warm roasted hazelnut notes — our #1 bestseller!\n• **Artisan Cappuccino** — Freshly pulled espresso with velvety microfoam and a cocoa dusting ☕\n• **Iced Salted Caramel Frappé** — Blended espresso, creamy milk & Himalayan salted caramel — perfect for hot days!\n• **Table Hive Fiesta Combo** — Our signature combo for the whole table with coffee + snacks!\n\nPair any coffee with our warm **Dark Chocolate Fudge Brownie** for the ultimate café experience! 🍫";
+      fallbackReply = "☕ **ConnectIQ Signature Brews:**\n\n• **Toasted Hazelnut Latte** — Single-origin Arabica espresso with warm roasted hazelnut notes — our #1 bestseller!\n• **Artisan Cappuccino** — Freshly pulled espresso with velvety microfoam and a cocoa dusting ☕\n• **Iced Salted Caramel Frappé** — Blended espresso, creamy milk & Himalayan salted caramel — perfect for hot days!\n• **ConnectIQ Fiesta Combo** — Our signature combo for the whole table with coffee + snacks!\n\nPair any coffee with our warm **Dark Chocolate Fudge Brownie** for the ultimate café experience! 🍫";
     } else if (lastMsg.includes('food') || lastMsg.includes('menu') || lastMsg.includes('recommend') || lastMsg.includes('eat') || lastMsg.includes('dish')) {
-      fallbackReply = "🍽️ **TableHive Chef's Recommendations:**\n\n🔥 **Most Popular (100% Pure Veg):**\n• **Wood-fired Margherita Pizza** — San Marzano tomatoes, fresh mozzarella & sweet basil\n• **Crispy Peri-Peri Fries** — Spicy African herb blend, perfectly crispy\n• **Paneer Tikka Crostini** — Smokey tandoori cottage cheese on herb toasted baguette\n\n🍰 **Sweet Endings:**\n• **Dark Chocolate Fudge Brownie** — Warm, gooey, with Belgian ganache drizzle\n• **Vanilla Bean Cheesecake** — Silky smooth New York style\n\n💡 Tip: Our **Fiesta Combo** is perfect for sharing with your table!";
+      fallbackReply = "🍽️ **ConnectIQ Chef's Recommendations:**\n\n🔥 **Most Popular (100% Pure Veg):**\n• **Wood-fired Margherita Pizza** — San Marzano tomatoes, fresh mozzarella & sweet basil\n• **Crispy Peri-Peri Fries** — Spicy African herb blend, perfectly crispy\n• **Paneer Tikka Crostini** — Smokey tandoori cottage cheese on herb toasted baguette\n\n🍰 **Sweet Endings:**\n• **Dark Chocolate Fudge Brownie** — Warm, gooey, with Belgian ganache drizzle\n• **Vanilla Bean Cheesecake** — Silky smooth New York style\n\n💡 Tip: Our **Fiesta Combo** is perfect for sharing with your table!";
     } else {
-      fallbackReply = "✨ **I'm AI Mitra, your TableHive companion!** Ask me anything:\n\n🎵 **Music** — Latest 2025–2026 trending songs & café playlist recommendations\n🏏 **Cricket** — Live match scores, player records & predictions\n🍽️ **Food** — Chef recommendations, spice pairings & dessert suggestions\n☕ **Coffee** — Artisan brew recommendations tailored to your mood\n\nWhat would you like to explore today? 😊";
+      fallbackReply = "✨ **I'm AI Mitra, your ConnectIQ companion!** Ask me anything:\n\n🎵 **Music** — Latest 2025–2026 trending songs & café playlist recommendations\n🏏 **Cricket** — Live match scores, player records & predictions\n🍽️ **Food** — Chef recommendations, spice pairings & dessert suggestions\n☕ **Coffee** — Artisan brew recommendations tailored to your mood\n\nWhat would you like to explore today? 😊";
     }
 
     return res.status(200).json({ reply: fallbackReply, fallback: true });
@@ -1428,7 +1490,7 @@ app.post('/api/ai/recommendations', async (req, res) => {
         const genAI = new GoogleGenerativeAI(apiKey.trim());
         const model = genAI.getGenerativeModel({ model: 'gemini-flash-lite-latest' });
 
-        const prompt = `TableHive is a 100% Pure Vegetarian café (no eggs, no meat). Based on the following diner context, pick 3 best vegetarian dishes from the menu and give a 1-sentence personalized reason for each.
+        const prompt = `ConnectIQ is a 100% Pure Vegetarian café (no eggs, no meat). Based on the following diner context, pick 3 best vegetarian dishes from the menu and give a 1-sentence personalized reason for each.
 Context:
 - Pure Veg Only: YES
 - Diner Interests: ${(interests || []).join(', ') || 'General dining'}
@@ -1542,7 +1604,7 @@ app.post('/api/payments/paytm/initiate', async (req, res) => {
   try {
     const { orderId, amount, tableNo, customer, splitType } = req.body;
     const txnToken = `PTM_TXN_${Date.now()}_${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    const merchantId = 'TABLEHIVE_MID_SECURE';
+    const merchantId = 'CONNECTIQ_MID_SECURE';
 
     res.status(200).json({
       success: true,
@@ -1635,7 +1697,7 @@ app.get(/^.*$/, (req, res) => {
   if (fs.existsSync(indexHtmlPath)) {
     res.sendFile(indexHtmlPath);
   } else {
-    res.status(200).json({ status: "ok", message: "TableHive Backend API is active" });
+    res.status(200).json({ status: "ok", message: "ConnectIQ Backend API is active" });
   }
 });
 

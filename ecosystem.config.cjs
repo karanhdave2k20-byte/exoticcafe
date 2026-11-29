@@ -1,14 +1,14 @@
 module.exports = {
   apps: [
     {
-      name: 'tablehive-webapp',
+      name: 'connectiq-webapp',
       cwd: './webapp',
       script: 'node_modules/next/dist/bin/next',
       args: 'dev -p 5174',
       watch: false,
     },
     {
-      name: 'tablehive-server',
+      name: 'connectiq-server',
       script: 'server.js',
       cwd: './server',
       watch: true,

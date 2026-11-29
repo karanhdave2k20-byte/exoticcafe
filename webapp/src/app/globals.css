@@ -1,36 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Inter', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Playfair Display', serif;
 
-  /* MODERN VIBRANT THEME */
-  --bg-main: #F8FAFC;
-  --bg-subtle: #F1F5F9;
+  /* CONNECTIQ AMBER & DARK ROAST COFFEE THEME */
+  --bg-main: #FCF9F5;
+  --bg-subtle: #F6EDE2;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8FAFC;
-  --bg-glass: rgba(255, 255, 255, 0.88);
-  --border-subtle: #E2E8F0;
-  --border-highlight: #7C3AED;
+  --bg-card-hover: #FFFBF6;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --border-subtle: #EEDDC9;
+  --border-highlight: #F28C18;
 
-  --accent-gold: #7C3AED;
-  --accent-gold-hover: #6D28D9;
-  --accent-amber: #8B5CF6;
-  --accent-bronze: #5B21B6;
+  --accent-gold: #F28C18;
+  --accent-gold-hover: #EA580C;
+  --accent-amber: #FB923C;
+  --accent-bronze: #C2410C;
 
-  --text-main: #0F172A;
-  --text-muted: #64748B;
-  --text-dim: #94A3B8;
+  --text-main: #1A0D08;
+  --text-muted: #786253;
+  --text-dim: #A38B7B;
 
   --color-veg: #10B981;
   --color-nonveg: #F43F5E;
 
-  --shadow-glass: 0 10px 30px rgba(124, 58, 237, 0.08);
-  --shadow-glow: 0 0 25px rgba(124, 58, 237, 0.25);
+  --shadow-glass: 0 10px 30px rgba(26, 13, 8, 0.05);
+  --shadow-glow: 0 0 25px rgba(242, 140, 24, 0.25);
 }
 
 * {
@@ -41,10 +41,10 @@ body {
   font-family: var(--font-sans);
   background-color: var(--bg-main);
   background-image: 
-    radial-gradient(at 15% 10%, rgba(124, 58, 237, 0.15) 0px, transparent 45%),
-    radial-gradient(at 85% 15%, rgba(14, 165, 233, 0.15) 0px, transparent 40%),
-    radial-gradient(at 50% 90%, rgba(124, 58, 237, 0.05) 0px, transparent 55%),
-    linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 50%, #F1F5F9 100%);
+    radial-gradient(at 15% 10%, rgba(242, 140, 24, 0.12) 0px, transparent 45%),
+    radial-gradient(at 85% 15%, rgba(234, 88, 12, 0.08) 0px, transparent 40%),
+    radial-gradient(at 50% 90%, rgba(242, 140, 24, 0.06) 0px, transparent 55%),
+    linear-gradient(180deg, #FFFFFF 0%, #FCF9F5 50%, #F6EDE2 100%);
   background-attachment: fixed;
   color: var(--text-main);
   margin: 0;
@@ -59,20 +59,20 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 1.5rem;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 24px rgba(26, 13, 8, 0.04);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card:hover {
   border-color: var(--border-highlight);
-  box-shadow: 0 16px 36px rgba(124, 58, 237, 0.12);
+  box-shadow: 0 16px 36px rgba(242, 140, 24, 0.12);
 }
 
 /* Plaque Styling */
 .table-plaque {
   background: #FFFFFF;
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.5);
+  box-shadow: 0 10px 30px -5px rgba(26, 13, 8, 0.06), 0 0 0 1px rgba(238, 221, 201, 0.5);
   border-radius: 1.75rem;
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
@@ -86,15 +86,15 @@ body {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #0EA5E9, #8B5CF6, #38BDF8);
-  opacity: 0.7;
+  background: linear-gradient(90deg, #F28C18, #FB923C, #FBBF24);
+  opacity: 0.85;
   transition: opacity 0.3s ease;
 }
 
 .table-plaque:hover {
   transform: translateY(-4px);
   border-color: var(--border-highlight);
-  box-shadow: 0 20px 40px -10px rgba(124, 58, 237, 0.15), 0 0 0 1px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 20px 40px -10px rgba(242, 140, 24, 0.15), 0 0 0 1px rgba(242, 140, 24, 0.3);
 }
 
 .table-plaque:hover::before {
@@ -108,13 +108,13 @@ body {
   border: 1.5px solid var(--border-subtle);
   border-radius: 1.25rem;
   padding: 0.75rem;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 14px rgba(26, 13, 8, 0.04);
   transition: all 0.3s ease;
 }
 
 .qr-frame:hover {
   border-color: var(--border-highlight);
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.12);
+  box-shadow: 0 6px 20px rgba(242, 140, 24, 0.12);
 }
 
 .text-muted {
@@ -126,7 +126,7 @@ body {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 4px 20px rgba(26, 13, 8, 0.03);
 }
 
 .glass-input {
@@ -138,30 +138,30 @@ body {
 
 .glass-input:focus {
   outline: none;
-  border-color: var(--accent-amber);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(242, 140, 24, 0.15);
 }
 
-/* Buttons */
+/* ConnectIQ Theme Buttons */
 .btn-primary {
-  background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%);
+  background: linear-gradient(135deg, #F28C18 0%, #EA580C 100%);
   color: #FFFFFF;
-  font-weight: 600;
+  font-weight: 700;
   border-radius: 9999px;
   padding: 0.75rem 1.5rem;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 4px 16px rgba(242, 140, 24, 0.35);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
-  background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%);
+  box-shadow: 0 8px 24px rgba(242, 140, 24, 0.45);
+  background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
 }
 
 .btn-primary:active {
@@ -180,7 +180,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 8px rgba(26, 13, 8, 0.03);
 }
 
 .btn-secondary:hover {

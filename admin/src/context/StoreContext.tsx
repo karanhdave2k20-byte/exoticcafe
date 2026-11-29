@@ -75,6 +75,7 @@ interface StoreContextType {
   adminOrders: OrderRecord[];
   adminFeedback: FeedbackRecord[];
   adminCustomers: Array<any>;
+  activeSessions: TableSession[];
   adminPayments: PaymentRecord[];
   adminBookings: BookingRecord[];
   waiterCalls: WaiterCall[];
@@ -119,7 +120,7 @@ const defaultMenu: MenuItem[] = [
   { id: 11, name: 'Iced Salted Caramel Frappé', category: 'Beverages', price: 280, img: '/frappe.jpg', isVeg: true, rating: 4.7, prepTime: 6, desc: 'Chilled cold brew whipped with salted caramel, crushed ice, and Chantilly crema.', isAvailable: true, isBestSeller: true },
   { id: 12, name: 'Dark Chocolate Fudge Brownie', category: 'Desserts', price: 220, img: '/brownie.jpg', isVeg: true, rating: 4.9, prepTime: 4, desc: 'Warm 70% Belgian chocolate center topped with warm ganache and sea salt flakes.', isAvailable: true, isPopular: true },
   { id: 13, name: 'Vanilla Bean Cheesecake', category: 'Desserts', price: 350, img: '/cheesecake.png', isVeg: true, rating: 4.9, prepTime: 5, desc: 'Creamy Madagascar vanilla cheesecake resting on a buttery honey-graham crust.', isAvailable: true, isNew: true },
-  { id: 14, name: 'TableHive Fiesta Combo', category: 'Combos', price: 599, img: '/combo.jpg', isVeg: true, rating: 4.9, prepTime: 15, desc: 'Choice of 1 Pizza + 1 Brioche Burger + 2 Iced Beverages. Perfect for sharing!', isAvailable: true, isBestSeller: true },
+  { id: 14, name: 'ConnectIQ Fiesta Combo', category: 'Combos', price: 599, img: '/combo.jpg', isVeg: true, rating: 4.9, prepTime: 15, desc: 'Choice of 1 Pizza + 1 Brioche Burger + 2 Iced Beverages. Perfect for sharing!', isAvailable: true, isBestSeller: true },
   { id: 16, name: 'Toasted Hazelnut Latte', category: 'Beverages', price: 300, img: '/hazelnut_latte.jpg', isVeg: true, rating: 4.8, prepTime: 6, desc: 'Roasted hazelnut infusion with velvety espresso and steamed milk.', isAvailable: true }
 ];
 
@@ -155,6 +156,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
   const [adminOrders, setAdminOrders] = useState<OrderRecord[]>([]);
   const [adminFeedback, setAdminFeedback] = useState<FeedbackRecord[]>([]);
   const [adminCustomers, setAdminCustomers] = useState<Array<any>>([]);
+  const [activeSessions, setActiveSessions] = useState<TableSession[]>([]);
   const [adminPayments, setAdminPayments] = useState<PaymentRecord[]>([]);
   const [adminBookings, setAdminBookings] = useState<BookingRecord[]>([]);
   const [waiterCalls, setWaiterCalls] = useState<WaiterCall[]>([]);
@@ -193,7 +195,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
       if (savedAdmin) {
         setAdminUser(JSON.parse(savedAdmin));
       } else {
-        const defaultAdmin = { u: 'admin', token: 'token-tablehive-admin-session' };
+        const defaultAdmin = { u: 'admin', token: 'token-connectiq-admin-session' };
         setAdminUser(defaultAdmin);
         localStorage.setItem('th_admin', JSON.stringify(defaultAdmin));
       }
@@ -283,6 +285,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
           if (data.tables) setAdminTables(data.tables);
           if (data.feedback) setAdminFeedback(data.feedback);
           if (data.customers) setAdminCustomers(data.customers);
+          if (data.activeSessions) setActiveSessions(data.activeSessions);
           if (data.payments) setAdminPayments(data.payments);
           if (data.bookings) setAdminBookings(data.bookings);
           if (data.waiterCalls) setWaiterCalls(data.waiterCalls);
@@ -383,7 +386,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     setCart([]);
     setCurrentOrderId(null);
     setOrderStatus(null);
-    showToast('Table session completed. Thank you for dining with TableHive!', 'success');
+    showToast('Table session completed. Thank you for dining with ConnectIQ!', 'success');
   };
 
   // Table Session: Save Interests
@@ -817,6 +820,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         adminOrders,
         adminFeedback,
         adminCustomers,
+        activeSessions,
         adminPayments,
         adminBookings,
         waiterCalls,

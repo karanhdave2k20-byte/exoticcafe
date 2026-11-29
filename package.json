@@ -1,9 +1,9 @@
 {
-  "name": "exotic-cafe-root",
+  "name": "connectiq-root",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently -n \"SERVER,WEBAPP,ADMIN\" -c \"blue,green,magenta\" \"npm run server\" \"npm run client\" \"npm run admin\"",
+    "dev": "concurrently -n \"SERVER,WEBAPP,ADMIN,MOBILE\" -c \"blue,green,magenta,yellow\" \"npm run server\" \"npm run client\" \"npm run admin\" \"npm run mobile\"",
     "client": "cd webapp && npm run dev",
     "server": "cd server && node server.js",
     "admin": "cd admin && npm run dev",

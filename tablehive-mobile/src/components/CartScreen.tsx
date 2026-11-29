@@ -9,7 +9,9 @@ interface CartScreenProps {
   clearCart: () => void;
   tableNumber: number;
   userName: string;
-  onOrderPlaced: (orderId: string) => void;
+  onOrderPlaced: (orderId: string, placedOrderData?: any) => void;
+  onGoToTrack?: () => void;
+  onGoToPay?: () => void;
 }
 
 export const CartScreen: React.FC<CartScreenProps> = ({
@@ -20,6 +22,8 @@ export const CartScreen: React.FC<CartScreenProps> = ({
   tableNumber,
   userName,
   onOrderPlaced,
+  onGoToTrack,
+  onGoToPay,
 }) => {
   const [splitCount, setSplitCount] = useState<number>(2);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -61,15 +65,45 @@ export const CartScreen: React.FC<CartScreenProps> = ({
       const data = await response.json();
       const generatedOrderId = data.orderId || `TH-${Math.floor(1000 + Math.random() * 9000)}`;
 
+      const placedOrderRecord = {
+        id: generatedOrderId,
+        tableId: tableNumber,
+        customer: userName,
+        items: itemsPayload,
+        subtotal,
+        tax: gst,
+        total,
+        stage: 'placed',
+        createdAt: new Date().toISOString(),
+      };
+
       setOrderSuccess(generatedOrderId);
       clearCart();
-      onOrderPlaced(generatedOrderId);
+      onOrderPlaced(generatedOrderId, placedOrderRecord);
     } catch (err) {
       // Offline fallback
       const offlineId = `TH-${Math.floor(1000 + Math.random() * 9000)}`;
+      const placedOrderRecord = {
+        id: offlineId,
+        tableId: tableNumber,
+        customer: userName,
+        items: cart.map((c) => ({
+          itemId: c.item.id || c.item._id || 'item',
+          name: c.item.name,
+          price: c.item.price,
+          qty: c.quantity,
+          isVeg: c.item.isVeg,
+          selectedBy: userName,
+        })),
+        subtotal,
+        tax: gst,
+        total,
+        stage: 'placed',
+        createdAt: new Date().toISOString(),
+      };
       setOrderSuccess(offlineId);
       clearCart();
-      onOrderPlaced(offlineId);
+      onOrderPlaced(offlineId, placedOrderRecord);
     } finally {
       setIsSubmitting(false);
     }
@@ -109,12 +143,41 @@ export const CartScreen: React.FC<CartScreenProps> = ({
           </div>
         </div>
 
-        <button
-          onClick={() => setOrderSuccess(null)}
-          className="w-full py-3.5 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white font-extrabold text-xs shadow-md cursor-pointer transition-all"
-        >
-          Order More Items
-        </button>
+        <div className="space-y-2 pt-2">
+          {onGoToTrack && (
+            <button
+              onClick={() => {
+                setOrderSuccess(null);
+                onGoToTrack();
+              }}
+              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-600 to-amber-700 hover:from-brand-700 hover:to-amber-800 text-white font-black text-xs shadow-md cursor-pointer transition-all flex items-center justify-center gap-2"
+            >
+              <span>Track Kitchen Preparation Live 👨‍🍳</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setOrderSuccess(null)}
+              className="py-3 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs cursor-pointer shadow-2xs"
+            >
+              Add More Dishes
+            </button>
+
+            {onGoToPay && (
+              <button
+                onClick={() => {
+                  setOrderSuccess(null);
+                  onGoToPay();
+                }}
+                className="py-3 rounded-2xl bg-slate-900 hover:bg-black text-white font-bold text-xs cursor-pointer shadow-2xs"
+              >
+                Split & Settle Bill
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     );
   }
@@ -127,7 +190,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({
         </div>
         <h3 className="font-extrabold text-base text-slate-800">Your Cart is Empty</h3>
         <p className="text-xs text-slate-500 max-w-xs mx-auto">
-          Explore TableHive's handcrafted brews, sizzling fries, and wood-fired pizzas to start your table order.
+          Explore ConnectIQ's handcrafted brews, sizzling fries, and wood-fired pizzas to start your table order.
         </p>
       </div>
     );
@@ -267,7 +330,7 @@ export const CartScreen: React.FC<CartScreenProps> = ({
 
       <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 font-semibold pt-1">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-        <span>Direct Kitchen Integration • TableHive POS</span>
+        <span>Direct Kitchen Integration • ConnectIQ POS</span>
       </div>
     </div>
   );

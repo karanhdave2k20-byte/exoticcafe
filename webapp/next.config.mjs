@@ -3,8 +3,9 @@ const nextConfig = {
   reactStrictMode: false,
   webpack: (config, { dev }) => {
     if (dev) {
-      // Disable webpack filesystem cache in dev to permanently avoid EBUSY file lock errors on Windows/OneDrive
-      config.cache = false;
+      config.cache = {
+        type: 'memory',
+      };
     }
     return config;
   },

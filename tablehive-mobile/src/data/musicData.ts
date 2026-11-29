@@ -21,7 +21,7 @@ export const TRENDING_SONGS: TrendingSong[] = [
 export const CAFE_RADIO_STATIONS: RadioStation[] = [
   {
     id: 'lofi-beats',
-    title: 'TableHive Lo-Fi Lounge',
+    title: 'ConnectIQ Lo-Fi Lounge',
     genre: 'Chillhop & Ambient Beats',
     cover: '🎧',
     streamUrl: 'https://streams.ilovemusic.de/iloveradio17.mp3',

@@ -67,7 +67,7 @@ export default function Game2048Page() {
   useEffect(() => {
     startNewGame();
     try {
-      const saved = localStorage.getItem('tablehive-2048-best');
+      const saved = localStorage.getItem('connectiq-2048-best');
       if (saved) setBestScore(parseInt(saved, 10));
     } catch (e) {}
   }, [startNewGame]);
@@ -142,7 +142,7 @@ export default function Game2048Page() {
         const newScore = prev + addedScore;
         if (newScore > bestScore) {
           setBestScore(newScore);
-          localStorage.setItem('tablehive-2048-best', newScore.toString());
+          localStorage.setItem('connectiq-2048-best', newScore.toString());
         }
         return newScore;
       });

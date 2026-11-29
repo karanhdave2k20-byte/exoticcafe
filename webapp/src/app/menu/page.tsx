@@ -13,6 +13,7 @@ import { useStore } from '../../context/StoreContext';
 import { MenuItem, ItemCustomization } from '../../types';
 import Modal from '../../components/Modal';
 import BackButton from '../../components/BackButton';
+import { getPurposeMeta } from '../../components/LeftAiChatDrawer';
 
 export default function MenuPage() {
   const { 
@@ -38,15 +39,100 @@ export default function MenuPage() {
     }
   }, [setIsLeftAiChatOpen]);
 
+  const [mounted, setMounted] = useState(false);
+  const [clientPurpose, setClientPurpose] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    setMounted(true);
+    const savedPurpose = tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null);
+    if (savedPurpose) {
+      setClientPurpose(savedPurpose);
+    }
+  }, [tableInfo?.meetingPurpose]);
+
+  const meetingPurpose = mounted ? (clientPurpose || tableInfo?.meetingPurpose || null) : null;
+  const purposeMeta = useMemo(() => getPurposeMeta(meetingPurpose), [meetingPurpose]);
+
+  const purposeDishes = useMemo(() => {
+    if (!meetingPurpose) return [];
+    const p = meetingPurpose.toLowerCase();
+    if (p.includes('business') || p.includes('work')) {
+      const names = ['Artisan Espresso', 'Grilled Pesto Panini Sandwich', 'Paneer Tikka Crostini', 'Golden Crema Cappuccino', 'Toasted Hazelnut Latte', 'Dark Chocolate Fudge Brownie'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('romantic') || p.includes('date') || p.includes('anniversary')) {
+      const names = ['Truffle Margherita Pizza', 'Iced Salted Caramel Frappé', 'Vanilla Bean Cheesecake', 'Dark Chocolate Fudge Brownie'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('friend') || p.includes('catching') || p.includes('group')) {
+      const names = ['ConnectIQ Fiesta Combo', 'Crispy Peri-Peri Fries', 'Double Brioche Crunch Burger', 'Smoked Farmhouse Pizza'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('birthday') || p.includes('celebrat') || p.includes('party')) {
+      const names = ['ConnectIQ Fiesta Combo', 'Dark Chocolate Fudge Brownie', 'Vanilla Bean Cheesecake', 'Crispy Peri-Peri Fries'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('family') || p.includes('dinner')) {
+      const names = ['Truffle Margherita Pizza', 'Creamy Alfredo Penne', 'Paneer Tikka Crostini', 'Golden Crema Cappuccino'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('solo') || p.includes('reading') || p.includes('peace')) {
+      const names = ['Artisan Espresso', 'Toasted Hazelnut Latte', 'Grilled Pesto Panini Sandwich', 'Vanilla Bean Cheesecake'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    if (p.includes('quick') || p.includes('break') || p.includes('fast')) {
+      const names = ['Artisan Espresso', 'Crispy Peri-Peri Fries', 'Grilled Pesto Panini Sandwich'];
+      return mockMenu.filter(m => names.includes(m.name));
+    }
+    return mockMenu.filter(m => m.isPopular || m.isBestSeller).slice(0, 4);
+  }, [meetingPurpose, mockMenu]);
+
+  const purposeSummary = useMemo(() => {
+    if (!meetingPurpose) return '';
+    const p = meetingPurpose.toLowerCase();
+    if (p.includes('business') || p.includes('work')) {
+      return 'High-focus single-origin coffees, clean pour-overs, and mess-free artisan sandwiches so you can discuss and work comfortably.';
+    }
+    if (p.includes('romantic') || p.includes('date') || p.includes('anniversary')) {
+      return 'Intimate candlelit flavors, artisan coolers, and sweet sharing desserts for two.';
+    }
+    if (p.includes('friend') || p.includes('catching') || p.includes('group')) {
+      return 'Fiesta combos, loaded peri-peri fries, artisan pizza, and lively table sharing plates.';
+    }
+    if (p.includes('birthday') || p.includes('celebrat') || p.includes('party')) {
+      return 'Celebration brownies, signature toast mocktails, and festive party platters.';
+    }
+    if (p.includes('family') || p.includes('dinner')) {
+      return 'Wholesome 100% pure vegetarian comfort dishes and mild recipes suitable for all ages.';
+    }
+    if (p.includes('solo') || p.includes('reading') || p.includes('peace')) {
+      return 'Slow-brew artisan coffees, peaceful bakery croissants, and calm mindful café moments.';
+    }
+    if (p.includes('quick') || p.includes('break') || p.includes('fast')) {
+      return 'Fast espressos, grab-and-go pastries, and energizing dishes prepared in under 10 minutes.';
+    }
+    return 'Personalized chef specials and pairings curated for your table occasion.';
+  }, [meetingPurpose]);
+
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc' | 'rating'>('popular');
-  const [selectedTag, setSelectedTag] = useState<'all' | 'bestseller' | 'new' | 'promo'>('all');
+  const [selectedTag, setSelectedTag] = useState<'all' | 'purpose' | 'bestseller' | 'new' | 'promo'>('all');
   const [maxPrice, setMaxPrice] = useState(600);
   const [showFilterDrawer, setShowFilterDrawer] = useState(false);
 
   // AI Mood Matchmaker State
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!selectedMood && meetingPurpose) {
+      const p = meetingPurpose.toLowerCase();
+      if (p.includes('business') || p.includes('work')) setSelectedMood('Work Focus');
+      else if (p.includes('romantic') || p.includes('date')) setSelectedMood('Cozy Date');
+      else if (p.includes('clean') || p.includes('break')) setSelectedMood('Clean Bites');
+      else if (p.includes('celebrat') || p.includes('birthday')) setSelectedMood('Decadent Sweet');
+    }
+  }, [meetingPurpose, selectedMood]);
 
   // Dish Customization Modal State
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
@@ -160,6 +246,10 @@ export default function MenuPage() {
       if (activeCategory !== 'All' && item.category.toLowerCase() !== activeCategory.toLowerCase()) {
         return false;
       }
+      if (selectedTag === 'purpose' && meetingPurpose && purposeDishes.length > 0) {
+        const pIds = purposeDishes.map(d => d.id);
+        if (!pIds.includes(item.id)) return false;
+      }
       if (selectedTag === 'bestseller' && !item.isBestSeller) return false;
       if (selectedTag === 'new' && !item.isNew) return false;
       if (selectedTag === 'promo' && (!item.discount || item.discount <= 0)) return false;
@@ -257,6 +347,7 @@ export default function MenuPage() {
               <span className="text-muted font-bold mr-1">Tags:</span>
               {[
                 { id: 'all', label: 'All' },
+                ...(mounted && meetingPurpose ? [{ id: 'purpose', label: `${purposeMeta.emoji} ${purposeMeta.label.split('/')[0].trim()} Picks` }] : []),
                 { id: 'bestseller', label: '⭐ Best Sellers' },
                 { id: 'new', label: '🔥 New Roasts' },
                 { id: 'promo', label: '🏷️ Deals' },
@@ -288,6 +379,85 @@ export default function MenuPage() {
                 className="w-24 accent-caramel-600"
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 💼 🎯 Meeting Purpose Curated Recommendations Showcase */}
+      {mounted && meetingPurpose && purposeDishes.length > 0 && (
+        <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 text-white border border-purple-400/40 shadow-md flex flex-col gap-3.5 animate-fade-in">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-400/40 flex items-center justify-center text-2xl shadow-inner flex-shrink-0">
+                {purposeMeta.emoji}
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="font-bold text-sm sm:text-base text-white tracking-wide">
+                    AI Mitra Curated for: {purposeMeta.label}
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                    Recommendations Active
+                  </span>
+                </div>
+                <p className="text-xs text-purple-200/80 mt-0.5 max-w-xl">
+                  {purposeSummary}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => setSelectedTag(selectedTag === 'purpose' ? 'all' : 'purpose')}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border cursor-pointer ${
+                  selectedTag === 'purpose'
+                    ? 'bg-purple-600 text-white border-purple-400 shadow-xs'
+                    : 'bg-white/10 hover:bg-white/20 text-white border-white/20'
+                }`}
+              >
+                <span>{selectedTag === 'purpose' ? 'Showing Curated Items' : `Filter ${purposeMeta.label.split('/')[0].trim()} (${purposeDishes.length})`}</span>
+              </button>
+
+              <button
+                onClick={() => setIsLeftAiChatOpen(true)}
+                className="px-3.5 py-1.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Bot className="w-3.5 h-3.5 text-amber-300" />
+                <span>Ask AI Mitra</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Add Top Dishes Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-purple-800/40">
+            {purposeDishes.slice(0, 3).map((dish) => (
+              <div 
+                key={dish.id}
+                className="flex items-center justify-between p-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 transition-all gap-2"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden bg-slate-800 flex-shrink-0 relative border border-white/10">
+                    <img src={dish.img} alt={dish.name} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="min-w-0">
+                    <h5 className="font-bold text-xs text-white truncate">{dish.name}</h5>
+                    <span className="text-[11px] font-mono font-bold text-purple-300">₹{dish.price}</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    addToCart(dish, undefined, 'Table Share');
+                    showToast(`Added ${dish.name} to order! 🍽️`, 'success');
+                  }}
+                  className="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-colors flex items-center gap-1 shadow-xs flex-shrink-0 cursor-pointer active:scale-95"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -500,6 +670,13 @@ export default function MenuPage() {
                     {dish.isBestSeller && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-caramel-500 text-white shadow-sm">
                         Best Seller
+                      </span>
+                    )}
+
+                    {mounted && purposeDishes.some(d => d.id === dish.id) && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-700 text-white shadow-sm flex items-center gap-1">
+                        <span>{purposeMeta.emoji}</span>
+                        <span>{purposeMeta.label.split('/')[0].trim()} Pick</span>
                       </span>
                     )}
 
@@ -747,7 +924,7 @@ export default function MenuPage() {
         )}
       </Modal>
 
-      {/* Floating Bottom Cart Bar (Screen 5 from TableHive Design Poster) */}
+      {/* Floating Bottom Cart Bar (Screen 5 from ConnectIQ Design Poster) */}
       {cart.length > 0 && (
         <div 
           className={`fixed bottom-6 z-40 w-[92%] max-w-lg transition-all duration-300 ease-in-out animate-slide-up ${

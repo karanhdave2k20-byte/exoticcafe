@@ -21,6 +21,7 @@ interface StoreContextType {
   startTableSession: (tableNo: string | number, guestNames?: string[], count?: number) => Promise<TableSession | null>;
   endTableSession: () => Promise<void>;
   setSessionInterests: (interests: string[]) => Promise<void>;
+  setMeetingPurpose: (purpose: string) => void;
   sendEmailInvite: (email: string) => Promise<boolean>;
 
   // Authentication
@@ -130,7 +131,7 @@ const defaultMenu: MenuItem[] = [
   { id: 11, name: 'Iced Salted Caramel Frappé', category: 'Beverages', price: 280, img: '/frappe.jpg', isVeg: true, rating: 4.7, prepTime: 6, desc: 'Chilled cold brew whipped with salted caramel, crushed ice, and Chantilly crema.', isAvailable: true, isBestSeller: true },
   { id: 12, name: 'Dark Chocolate Fudge Brownie', category: 'Desserts', price: 220, img: '/brownie.jpg', isVeg: true, rating: 4.9, prepTime: 4, desc: 'Warm 70% Belgian chocolate center topped with warm ganache and sea salt flakes.', isAvailable: true, isPopular: true },
   { id: 13, name: 'Vanilla Bean Cheesecake', category: 'Desserts', price: 350, img: '/cheesecake.png', isVeg: true, rating: 4.9, prepTime: 5, desc: 'Creamy Madagascar vanilla cheesecake resting on a buttery honey-graham crust.', isAvailable: true, isNew: true },
-  { id: 14, name: 'TableHive Fiesta Combo', category: 'Combos', price: 599, img: '/combo.jpg', isVeg: true, rating: 4.9, prepTime: 15, desc: 'Choice of 1 Pizza + 1 Brioche Burger + 2 Iced Beverages. Perfect for sharing!', isAvailable: true, isBestSeller: true },
+  { id: 14, name: 'ConnectIQ Fiesta Combo', category: 'Combos', price: 599, img: '/combo.jpg', isVeg: true, rating: 4.9, prepTime: 15, desc: 'Choice of 1 Pizza + 1 Brioche Burger + 2 Iced Beverages. Perfect for sharing!', isAvailable: true, isBestSeller: true },
   { id: 16, name: 'Toasted Hazelnut Latte', category: 'Beverages', price: 300, img: '/hazelnut_latte.jpg', isVeg: true, rating: 4.8, prepTime: 6, desc: 'Roasted hazelnut infusion with velvety espresso and steamed milk.', isAvailable: true }
 ];
 
@@ -193,6 +194,8 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     try {
       const savedTable = localStorage.getItem('th_table');
       if (savedTable) setTableInfo(JSON.parse(savedTable));
+      const savedPurpose = localStorage.getItem('th_meeting_purpose');
+      if (savedPurpose) setTableInfo(prev => ({ ...prev, meetingPurpose: savedPurpose }));
 
       const savedSession = localStorage.getItem('th_session');
       if (savedSession) setCurrentSession(JSON.parse(savedSession));
@@ -416,7 +419,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
     setCart([]);
     setCurrentOrderId(null);
     setOrderStatus(null);
-    showToast('Table session completed. Thank you for dining with TableHive!', 'success');
+    showToast('Table session completed. Thank you for dining with ConnectIQ!', 'success');
   };
 
   // Table Session: Save Interests
@@ -428,6 +431,40 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ interests }),
+        });
+      } catch (e) {}
+    }
+  };
+
+  // Table Session: Save Meeting Purpose
+  const setMeetingPurpose = (purpose: string) => {
+    setTableInfo(prev => ({ ...prev, meetingPurpose: purpose }));
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('th_meeting_purpose', purpose);
+    }
+    if (currentSession?.sessionId) {
+      try {
+        fetch(`/api/sessions/${currentSession.sessionId}/interests`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            meetingPurpose: purpose,
+            interests: tableInfo?.interests || []
+          }),
+        });
+      } catch (e) {}
+    }
+    const contact = user?.c || user?.contact || (typeof window !== 'undefined' ? (localStorage.getItem('th_contact') || JSON.parse(localStorage.getItem('th_user') || '{}')?.c) : null);
+    if (contact) {
+      try {
+        fetch('/api/database/customers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            c: contact,
+            contact,
+            meetingPurpose: purpose,
+          }),
         });
       } catch (e) {}
     }
@@ -818,6 +855,7 @@ export const StoreProvider = ({ children }: { children: ReactNode }) => {
         startTableSession,
         endTableSession,
         setSessionInterests,
+        setMeetingPurpose,
         sendEmailInvite,
         user,
         setUser,

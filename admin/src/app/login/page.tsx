@@ -22,9 +22,9 @@ export default function AdminLoginPage() {
 
     // Unified Admin portal authentication
     if ((u === 'admin' || u === 'manager') && (p === 'aura2026' || p === 'admin123')) {
-      const admin = { u: 'admin', token: 'token-tablehive-admin-session' };
+      const admin = { u: 'admin', token: 'token-connectiq-admin-session' };
       setAdminUser(admin);
-      showToast('Welcome to Table Hive Admin Portal! ☕', 'success');
+      showToast('Welcome to ConnectIQ Admin Portal! ☕', 'success');
       router.push('/');
     } else {
       showToast('Invalid administrator credentials.', 'error');
@@ -43,7 +43,7 @@ export default function AdminLoginPage() {
             Dedicated Admin Portal (Port 5175)
           </span>
           <h1 className="text-2xl sm:text-3xl font-serif font-black text-roast-900 mt-1">
-            TableHive Admin Portal
+            ConnectIQ Admin Portal
           </h1>
           <p className="text-xs text-muted mt-1.5 max-w-xs mx-auto">
             Authorized management for tables, live orders, menu catalog, payments, customer insights, and AI analytics.

@@ -73,7 +73,7 @@ export default function FilmsPage() {
             Endless Feed
           </span>
           <h1 className="text-2xl font-serif font-black text-roast-900">
-            TableHive Shorts
+            ConnectIQ Shorts
           </h1>
         </div>
         <div className="w-9" />

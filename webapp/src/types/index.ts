@@ -50,6 +50,7 @@ export interface TableSession {
   endTime?: string;
   members: Array<{ name: string; email?: string; joinedAt?: string }>;
   peopleCount?: number;
+  meetingPurpose?: string;
   interests?: string[];
   cart?: CartItem[];
   orders?: OrderRecord[];
@@ -62,6 +63,7 @@ export interface TableInfo {
   sessionId?: string;
   peopleCount?: number;
   guestNames?: string[];
+  meetingPurpose?: string;
   area?: string;
   entertainment?: string;
   interests?: string[];
@@ -74,12 +76,16 @@ export interface UserProfile {
   contact?: string;
   email?: string;
   profileImage?: string;
+  picture?: string;
   isAuthenticated?: boolean;
   token?: string;
   preferences?: {
     pureVeg?: boolean;
     favoriteCategory?: string;
     interests?: string[];
+    vibe?: string;
+    likes?: string[];
+    dislikes?: string[];
   };
 }
 

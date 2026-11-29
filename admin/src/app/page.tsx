@@ -24,7 +24,7 @@ export default function AdminPortalPage() {
   const router = useRouter();
   const { 
     adminUser, logoutAdmin, adminOrders, adminTables, 
-    adminPayments, adminCustomers, mockMenu, updateTableStatus, 
+    adminPayments, adminCustomers, activeSessions, mockMenu, updateTableStatus, 
     updateOrderStatus, deleteOrder, createTable, deleteTable, 
     updateMenuDish, deleteMenuDish, notifications, showToast, 
     serverIp 
@@ -91,7 +91,7 @@ export default function AdminPortalPage() {
     if (!qrDataUrl || !qrModalTable) return;
     const link = document.createElement('a');
     link.href = qrDataUrl;
-    link.download = `TableHive-Table-${qrModalTable.id}-QR.png`;
+    link.download = `ConnectIQ-Table-${qrModalTable.id}-QR.png`;
     link.click();
     showToast(`Downloaded QR code for Table #${qrModalTable.id}`, 'success');
   };
@@ -103,7 +103,7 @@ export default function AdminPortalPage() {
       printWindow.document.write(`
         <html>
           <head>
-            <title>Table #${qrModalTable.id} QR Code - TableHive</title>
+            <title>Table #${qrModalTable.id} QR Code - ConnectIQ</title>
             <style>
               body { font-family: sans-serif; text-align: center; padding: 40px; background: #fff; }
               .card { border: 2px solid #e2d9cf; border-radius: 24px; padding: 30px; display: inline-block; max-width: 380px; }
@@ -115,10 +115,10 @@ export default function AdminPortalPage() {
           </head>
           <body>
             <div class="card">
-              <h1>TableHive Café</h1>
+              <h1>ConnectIQ Café</h1>
               <p>Scan to join Table #${qrModalTable.id} shared dining session</p>
               <img src="${qrDataUrl}" width="280" height="280" />
-              <div class="footer">TableHive • Social Dining Platform</div>
+              <div class="footer">ConnectIQ • Social Dining Platform</div>
             </div>
             <script>window.onload = () => { window.print(); window.close(); }</script>
           </body>
@@ -212,7 +212,7 @@ export default function AdminPortalPage() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 animate-fade-in">
         <div className="w-10 h-10 border-4 border-caramel-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-muted font-bold tracking-wide">Loading TableHive Admin...</p>
+        <p className="text-xs text-muted font-bold tracking-wide">Loading ConnectIQ Admin...</p>
       </div>
     );
   }
@@ -239,14 +239,14 @@ export default function AdminPortalPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-serif font-black text-roast-900 leading-none">
-                Table Hive Admin Portal
+                ConnectIQ Admin Portal
               </h1>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                 Online
               </span>
             </div>
             <p className="text-xs text-muted mt-1">
-              TableHive Management Console • Administrator Session
+              ConnectIQ Management Console • Administrator Session
             </p>
           </div>
         </div>
@@ -526,19 +526,44 @@ export default function AdminPortalPage() {
                     </span>
                   </div>
 
-                  {/* Seated Guests preview if active */}
-                  {t.guestNames && t.guestNames.length > 0 && (
-                    <div className="p-2.5 rounded-xl bg-warm-subtle border border-warm-border text-xs">
-                      <span className="text-[10px] font-bold text-muted block mb-1">Seated Guests:</span>
-                      <div className="flex flex-wrap gap-1">
-                        {t.guestNames.map((g, idx) => (
-                          <span key={idx} className="px-2 py-0.5 rounded-md bg-white text-[10px] font-bold border border-warm-border">
-                            {g}
-                          </span>
-                        ))}
+                  {/* Active Session & Purpose Details */}
+                  {(() => {
+                    const activeSession = (activeSessions || []).find(s => s.tableId === t.id && s.status === 'active');
+                    const guests = (t.guestNames && t.guestNames.length > 0) 
+                      ? t.guestNames 
+                      : (activeSession?.members ? activeSession.members.map(m => m.name) : []);
+
+                    if (!activeSession && guests.length === 0) return null;
+
+                    return (
+                      <div className="p-3 rounded-2xl bg-warm-subtle/80 border border-warm-border text-xs flex flex-col gap-2">
+                        {activeSession?.meetingPurpose && (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[10px] uppercase font-bold text-muted">Purpose:</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-200">
+                              <span>{activeSession.meetingPurpose.toLowerCase().includes('business') || activeSession.meetingPurpose.toLowerCase().includes('work') ? '💼' : '🎯'}</span>
+                              <span className="truncate max-w-[150px]">{activeSession.meetingPurpose}</span>
+                            </span>
+                          </div>
+                        )}
+
+                        {guests.length > 0 && (
+                          <div>
+                            <span className="text-[10px] font-bold text-muted block mb-1">
+                              Seated Diners ({guests.length}):
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {guests.map((g, idx) => (
+                                <span key={idx} className="px-2 py-0.5 rounded-md bg-white text-[10px] font-bold border border-warm-border shadow-2xs">
+                                  {g}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Table Status Switcher */}
                   <div className="flex items-center gap-1.5 pt-2 border-t border-warm-border">
@@ -854,31 +879,89 @@ export default function AdminPortalPage() {
                   <tr>
                     <th className="p-4">Customer Name</th>
                     <th className="p-4">Email / Contact</th>
+                    <th className="p-4">Dining Occasion</th>
+                    <th className="p-4">Preferences & Vibe</th>
                     <th className="p-4">Visits</th>
                     <th className="p-4">Total Spending (LTV)</th>
-                    <th className="p-4">Last Visit</th>
+                    <th className="p-4">Last Active</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8DFD3]">
-                  {adminCustomers.map((c, idx) => (
-                    <tr key={idx} className="hover:bg-warm-subtle/50 transition-colors">
-                      <td className="p-4 font-bold text-roast-900">
-                        {c.name || c.n || 'Diner Guest'}
-                      </td>
-                      <td className="p-4 text-muted font-mono">
-                        {c.contact || c.c || 'Private'}
-                      </td>
-                      <td className="p-4 font-bold text-caramel-700">
-                        {c.visits || c.v || 1} visits
-                      </td>
-                      <td className="p-4 font-mono font-black text-roast-900">
-                        ₹{(c.ltv || c.l || 450).toFixed(0)}
-                      </td>
-                      <td className="p-4 text-muted text-[11px]">
-                        {c.createdAt ? new Date(c.createdAt).toLocaleDateString() : 'Recent'}
+                  {adminCustomers.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="p-8 text-center text-muted text-xs">
+                        No customer profiles saved yet. When diners create profiles on the café app, they appear here instantly.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    adminCustomers.map((c, idx) => {
+                      const customerName = c.name || c.n || 'Diner Guest';
+                      const initial = customerName.charAt(0).toUpperCase();
+                      const avatarUrl = c.avatar || c.profileImage || c.picture;
+                      const isImg = avatarUrl && (avatarUrl.startsWith('http') || avatarUrl.startsWith('data:'));
+
+                      return (
+                        <tr key={idx} className="hover:bg-warm-subtle/50 transition-colors">
+                          <td className="p-4 font-bold text-roast-900">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full overflow-hidden bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-xs">
+                                {isImg ? (
+                                  <img src={avatarUrl} alt={customerName} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span>{initial}</span>
+                                )}
+                              </div>
+                              <div>
+                                <span className="block font-bold text-roast-900 leading-tight">{customerName}</span>
+                                {c.vibe && (
+                                  <span className="text-[10px] font-normal text-muted">{c.vibe}</span>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="p-4 text-muted font-mono text-[11px]">
+                            {c.contact || c.c || 'Private'}
+                          </td>
+                          <td className="p-4">
+                            {c.meetingPurpose ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-200">
+                                <span>{c.meetingPurpose.toLowerCase().includes('business') || c.meetingPurpose.toLowerCase().includes('work') ? '💼' : '🎯'}</span>
+                                <span>{c.meetingPurpose}</span>
+                              </span>
+                            ) : (
+                              <span className="text-muted text-[11px]">—</span>
+                            )}
+                          </td>
+                          <td className="p-4">
+                            <div className="flex flex-wrap items-center gap-1">
+                              {(c.isVegOnly || c.isPureVeg) && (
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                  Pure Veg
+                                </span>
+                              )}
+                              {Array.isArray(c.interests) && c.interests.map((intItem: string, iIdx: number) => (
+                                <span key={iIdx} className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                  {intItem}
+                                </span>
+                              ))}
+                              {!c.isVegOnly && !c.isPureVeg && (!c.interests || c.interests.length === 0) && (
+                                <span className="text-muted text-[11px]">All Items</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="p-4 font-bold text-caramel-700">
+                            {c.visits || c.v || 1} {((c.visits || c.v || 1) > 1) ? 'visits' : 'visit'}
+                          </td>
+                          <td className="p-4 font-mono font-black text-roast-900">
+                            ₹{(c.ltv || c.l || 0).toFixed(0)}
+                          </td>
+                          <td className="p-4 text-muted text-[11px]">
+                            {c.updatedAt ? new Date(c.updatedAt).toLocaleDateString() : c.createdAt ? new Date(c.createdAt).toLocaleDateString() : 'Recent'}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1045,7 +1128,7 @@ export default function AdminPortalPage() {
             {(aiInsights?.insights || [
               "Promote slow-moving sandwiches during 2-5 PM afternoon slump with a 15% combo bundle.",
               "Artisan espresso and cold drinks represent 42% of table basket additions; test premium seasonal roasts.",
-              "Parties of 3+ seated at large tables order 60% more starters; highlight the Table Hive Fiesta Combo."
+              "Parties of 3+ seated at large tables order 60% more starters; highlight the ConnectIQ Fiesta Combo."
             ]).map((insight, idx) => (
               <div 
                 key={idx}

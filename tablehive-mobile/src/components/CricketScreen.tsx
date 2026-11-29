@@ -69,7 +69,7 @@ export const CricketScreen: React.FC<CricketScreenProps> = ({
             <Trophy className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-black text-xs text-slate-900">TableHive Match Lounge</h3>
+            <h3 className="font-black text-xs text-slate-900">ConnectIQ Match Lounge</h3>
             <p className="text-[11px] text-slate-500">Live cricket commentary for Table #{tableNumber}</p>
           </div>
         </div>

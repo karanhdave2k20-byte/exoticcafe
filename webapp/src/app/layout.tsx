@@ -4,10 +4,10 @@ import { StoreProvider } from '../context/StoreContext';
 import ClientShell from '../components/ClientShell';
 
 export const metadata: Metadata = {
-  title: 'TableHive | Social Dining & Café',
-  description: 'A premium, real-time social dining and café experience. Scan your table QR, order together, split bills, and enjoy live entertainment.',
+  title: 'ConnectIQ | Café • Connect • Enjoy',
+  description: 'ConnectIQ Café - A premium, real-time social dining and café experience. Scan your table QR, order together, split bills, and enjoy live entertainment.',
   icons: {
-    icon: '/tablehive_logo.jpg',
+    icon: '/connectiq_logo.png',
   },
 };
 
@@ -16,7 +16,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#F8FAFC',
+  themeColor: '#1A0D08',
 };
 
 export default function RootLayout({

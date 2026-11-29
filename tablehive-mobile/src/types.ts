@@ -16,6 +16,7 @@ export interface CartItem {
   item: MenuItem;
   quantity: number;
   selectedBy?: string;
+  notes?: string;
 }
 
 export interface Guest {
@@ -61,4 +62,40 @@ export interface CricketMatch {
   team2: { name: string; score?: string; overs?: string; fullScore?: string };
   status: string;
   venue?: string;
+}
+
+export type OrderStageKey = 'placed' | 'accepted' | 'preparing' | 'ready' | 'served' | 'completed';
+
+export interface OrderItemRecord {
+  itemId: string;
+  name: string;
+  price: number;
+  qty: number;
+  isVeg: boolean;
+  selectedBy?: string;
+}
+
+export interface CafeOrder {
+  id: string;
+  tableId: number;
+  customer: string;
+  items: OrderItemRecord[];
+  subtotal: number;
+  tax: number;
+  total: number;
+  stage: OrderStageKey;
+  createdAt: string;
+  isPaid?: boolean;
+  paymentMethod?: string;
+}
+
+export interface UserProfile {
+  name: string;
+  contact?: string;
+  avatar: string;
+  loyaltyPoints: number;
+  coffeeStamps: number; // 0 to 5
+  pureVegOnly: boolean;
+  spicePreference: 'Mild' | 'Medium' | 'Extra Spicy';
+  favorites: string[];
 }

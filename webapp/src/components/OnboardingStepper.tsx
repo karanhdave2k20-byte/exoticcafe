@@ -1,17 +1,17 @@
 'use client';
 
 import React from 'react';
-import { QrCode, LogIn, Users, Sparkles, Utensils, Check } from 'lucide-react';
+import { QrCode, User, Users, Sparkles, Utensils, Check } from 'lucide-react';
 
 interface StepperProps {
-  currentStep: number; // 1: QR Scan, 2: Login, 3: People, 4: Invite/Vibe, 5: Menu
+  currentStep: number; // 1: Profile & Vibes, 2: Scan Table QR, 3: Party Size, 4: Meeting Purpose, 5: Menu & Order
 }
 
 const steps = [
-  { step: 1, label: 'Table Scan', icon: QrCode },
-  { step: 2, label: 'Sign In', icon: LogIn },
+  { step: 1, label: 'Profile & Vibes', icon: User },
+  { step: 2, label: 'Scan Table', icon: QrCode },
   { step: 3, label: 'Party Size', icon: Users },
-  { step: 4, label: 'Vibe & Share', icon: Sparkles },
+  { step: 4, label: 'Meeting Purpose', icon: Sparkles },
   { step: 5, label: 'Menu & Order', icon: Utensils },
 ];
 

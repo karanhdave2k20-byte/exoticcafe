@@ -4,10 +4,10 @@ import { StoreProvider } from '../context/StoreContext';
 import AdminShell from '../components/AdminShell';
 
 export const metadata: Metadata = {
-  title: 'TableHive Admin Portal',
+  title: 'ConnectIQ Admin Portal | Café • Connect • Enjoy',
   description: 'Authorized management for tables, live orders, menu catalog, payments, customer insights, and AI analytics.',
   icons: {
-    icon: '/tablehive_logo.jpg',
+    icon: '/connectiq_logo.png',
   },
 };
 
@@ -16,7 +16,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#F8FAFC',
+  themeColor: '#1A0D08',
 };
 
 export default function RootLayout({

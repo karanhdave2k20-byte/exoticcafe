@@ -38,7 +38,7 @@ export const MusicRadioScreen: React.FC<MusicRadioScreenProps> = ({
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4 text-rose-400 animate-pulse" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-300">
-              Live TableHive Radio Stream
+              Live ConnectIQ Radio Stream
             </span>
           </div>
 

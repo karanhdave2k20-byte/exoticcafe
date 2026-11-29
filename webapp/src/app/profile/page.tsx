@@ -11,6 +11,17 @@ import {
 import { useStore } from '../../context/StoreContext';
 import BackButton from '../../components/BackButton';
 
+const AVATAR_MAP: Record<string, string> = {
+  coffee: '☕',
+  pizza: '🍕',
+  burger: '🍔',
+  croissant: '🥐',
+  green: '🥗',
+  dessert: '🍰',
+  frappe: '🍹',
+  crown: '👑',
+};
+
 export default function ProfilePage() {
   const { 
     user, setUser, tableInfo, currentSession, endTableSession, 
@@ -47,9 +58,20 @@ export default function ProfilePage() {
         <div className="relative">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-caramel-500 to-caramel-600 p-1 shadow-gold flex items-center justify-center">
             <div className="w-full h-full bg-white rounded-[22px] flex items-center justify-center overflow-hidden">
-              <span className="text-3xl font-serif font-black text-caramel-700">
-                {userName ? userName.charAt(0).toUpperCase() : 'G'}
-              </span>
+              {user?.profileImage?.startsWith('http') || user?.profileImage?.startsWith('data:') || user?.picture ? (
+                <img 
+                  src={user.profileImage || user.picture} 
+                  alt={userName || 'Diner'} 
+                  className="w-full h-full object-cover rounded-[22px]" 
+                  referrerPolicy="no-referrer"
+                />
+              ) : user?.profileImage && AVATAR_MAP[user.profileImage] ? (
+                <span className="text-3xl select-none">{AVATAR_MAP[user.profileImage]}</span>
+              ) : (
+                <span className="text-3xl font-serif font-black text-caramel-700">
+                  {userName ? userName.charAt(0).toUpperCase() : 'G'}
+                </span>
+              )}
             </div>
           </div>
           <span className="absolute -bottom-1 -right-1 p-1 bg-emerald-500 rounded-full border-2 border-white text-white">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   X, Send, Bot, User, Trash2, Sparkles, Coffee, 
@@ -73,7 +73,7 @@ interface SelectableQuestion {
 }
 
 // Chat storage key is now table-specific to isolate per-table conversations
-const getChatStorageKey = (tableNo: string | null) => `tablehive_chat_table_${tableNo || 'guest'}`;
+const getChatStorageKey = (tableNo: string | null) => `connectiq_chat_table_${tableNo || 'guest'}`;
 
 const RADIO_STREAMS: RadioTrack[] = [
   { id: 'lofi', title: 'Chill Lounge & Lo-Fi', artist: 'I Love Radio Lo-Fi', genre: 'Lo-Fi Chill', cover: '☕', url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
@@ -321,6 +321,94 @@ const TOPIC_QUESTIONS: Record<string, SelectableQuestion[]> = {
   ]
 };
 
+export const getPurposeMeta = (purpose: string | null): { label: string; emoji: string } => {
+  if (!purpose) return { label: 'General Dining', emoji: '✨' };
+  const p = purpose.toLowerCase();
+  if (p.includes('business') || p.includes('work')) return { label: 'Business & Work Meeting', emoji: '💼' };
+  if (p.includes('romantic') || p.includes('date') || p.includes('anniversary')) return { label: 'Romantic Date', emoji: '💖' };
+  if (p.includes('friend') || p.includes('catching') || p.includes('group')) return { label: 'Catching up with Friends', emoji: '🥂' };
+  if (p.includes('birthday') || p.includes('celebrat') || p.includes('party')) return { label: 'Birthday & Celebration', emoji: '🎂' };
+  if (p.includes('family') || p.includes('dinner')) return { label: 'Family Gathering', emoji: '👨‍👩‍👧‍👦' };
+  if (p.includes('solo') || p.includes('reading') || p.includes('peace')) return { label: 'Solo Chill & Reading', emoji: '📖' };
+  if (p.includes('quick') || p.includes('break') || p.includes('fast')) return { label: 'Quick Coffee & Food Break', emoji: '⚡' };
+  return { label: purpose, emoji: '🎯' };
+};
+
+export const getPurposeQuestions = (purpose: string | null): SelectableQuestion[] => {
+  if (!purpose) {
+    return [
+      { text: "What are today's top 3 chef recommendations?", icon: "⭐", category: "Chef Specials" },
+      { text: "Recommend a signature handcrafted coffee for my mood", icon: "☕", category: "Coffee Match" },
+      { text: "What are the best sharing platters and loaded fries?", icon: "🍕", category: "Best Sellers" }
+    ];
+  }
+
+  const p = purpose.toLowerCase();
+
+  if (p.includes('business') || p.includes('work')) {
+    return [
+      { text: "Suggest quick pour-overs & quiet snacks for our work meeting", icon: "💼", category: "Focus & Work" },
+      { text: "Which dishes are mess-free and easy to eat during our discussion?", icon: "🥪", category: "Clean Dining" },
+      { text: "Recommend high-focus single-origin coffees & energizing bites", icon: "⚡", category: "Energy Boost" }
+    ];
+  }
+
+  if (p.includes('romantic') || p.includes('date') || p.includes('anniversary')) {
+    return [
+      { text: "Suggest the most romantic sharing dessert & mocktail pairing", icon: "💖", category: "Date Night" },
+      { text: "What's a fun, thoughtful conversation starter for our date?", icon: "💬", category: "Conversation" },
+      { text: "Show candlelit artisan drinks and couple favorites", icon: "✨", category: "Intimate Sip" }
+    ];
+  }
+
+  if (p.includes('friend') || p.includes('catching') || p.includes('group')) {
+    return [
+      { text: "What are the best sharing combos & loaded fries for our group?", icon: "🍕", category: "Friends Combo" },
+      { text: "Challenge our table to a fun café trivia quiz!", icon: "🎯", category: "Table Quiz" },
+      { text: "Show refreshing mocktails and snacks for friends", icon: "🍹", category: "Group Coolers" }
+    ];
+  }
+
+  if (p.includes('birthday') || p.includes('celebrat') || p.includes('party')) {
+    return [
+      { text: "What are the chef's top celebration combos & sweet treats?", icon: "🎂", category: "Celebration" },
+      { text: "Recommend signature mocktails for our celebration toast!", icon: "🥂", category: "Party Toast" },
+      { text: "Show birthday brownies and group celebration platters", icon: "🎉", category: "Sweet Feast" }
+    ];
+  }
+
+  if (p.includes('family') || p.includes('dinner')) {
+    return [
+      { text: "Suggest wholesome comfort dishes suitable for the whole family", icon: "👨‍👩‍👧‍👦", category: "Family Feast" },
+      { text: "Show our top 100% Pure Veg family sharing platters", icon: "🌱", category: "Pure Veg" },
+      { text: "Which dishes are mild and kid-friendly for family dining?", icon: "🍲", category: "Mild & Comfort" }
+    ];
+  }
+
+  if (p.includes('solo') || p.includes('reading') || p.includes('peace')) {
+    return [
+      { text: "Recommend a quiet slow-brew coffee & mindful reading snack", icon: "📖", category: "Solo Chill" },
+      { text: "Which cozy corner treats and bakery items do you suggest?", icon: "☕", category: "Café Bakery" },
+      { text: "Recommend calm Lo-Fi acoustic tracks for relaxing", icon: "🎧", category: "Calm Beats" }
+    ];
+  }
+
+  if (p.includes('quick') || p.includes('break') || p.includes('fast')) {
+    return [
+      { text: "Which fast dishes can be prepared in under 10 minutes?", icon: "⚡", category: "Fast Kitchen" },
+      { text: "Recommend quick grab-and-go artisan coffees & fresh croissants", icon: "🥐", category: "Quick Refuel" },
+      { text: "Show fastest chef specials for a quick food break", icon: "⏱️", category: "Express Meal" }
+    ];
+  }
+
+  // Custom purpose
+  return [
+    { text: `Suggest best chef specials & pairings for: ${purpose}`, icon: "🎯", category: "Custom Occasion" },
+    { text: "Show top food & drink recommendations for our table today", icon: "🍽️", category: "Chef Match" },
+    { text: "Recommend artisan beverages to match our gathering", icon: "☕", category: "Table Sips" }
+  ];
+};
+
 function renderFormattedMessage(text: string, isUser: boolean) {
   if (isUser) {
     return <span className="whitespace-pre-wrap">{text}</span>;
@@ -383,7 +471,10 @@ export default function LeftAiChatDrawer() {
     setIsLeftAiChatOpen, 
     showToast, 
     tableInfo,
-    currentSession
+    currentSession,
+    user,
+    mockMenu,
+    addToCart
   } = useStore();
 
   // Extract all table interests — also check sessionStorage for immediate availability after interest selection
@@ -415,20 +506,76 @@ export default function LeftAiChatDrawer() {
 
   const primaryTopic = activeInterests[0] || 'Music';
 
-  // In AI Mitra, default activeTab to 'chat' so questions and conversations are immediately visible!
-  const [activeTab, setActiveTab] = useState<string>('chat');
-  // Selected question topic tab inside chat (dynamically matches user's active interest)
-  const [selectedQuestionTopic, setSelectedQuestionTopic] = useState<string>(primaryTopic || 'Music');
+  // Active Purpose Metadata & Questions (Driven directly by user's selection in Step 4)
+  const [mounted, setMounted] = useState(false);
+  const [clientPurpose, setClientPurpose] = useState<string | null>(null);
 
   useEffect(() => {
-    if (primaryTopic) {
+    setMounted(true);
+    if (typeof window !== 'undefined') {
+      const p = localStorage.getItem('th_meeting_purpose');
+      if (p) setClientPurpose(p);
+    }
+  }, []);
+
+  const activeMeetingPurpose = mounted ? (tableInfo?.meetingPurpose || clientPurpose || null) : null;
+  const purposeMeta = useMemo(() => getPurposeMeta(activeMeetingPurpose), [activeMeetingPurpose]);
+  const purposeQuestions = useMemo(() => getPurposeQuestions(activeMeetingPurpose), [activeMeetingPurpose]);
+
+  // Available topics for selectable questions: Purpose ALWAYS FIRST if chosen! Followed by entertainment topics
+  const availableQuestionTopics = useMemo(() => {
+    const list: string[] = [];
+    if (activeMeetingPurpose) {
+      list.push('Purpose');
+    }
+    activeInterests.filter(t => t !== 'AI Barista' && t !== 'AI Mitra').forEach(t => {
+      if (!list.includes(t)) list.push(t);
+    });
+    if (list.length === 0) list.push('Music');
+    return list;
+  }, [activeMeetingPurpose, activeInterests]);
+
+  // In AI Mitra, default activeTab to 'chat' so questions and conversations are immediately visible!
+  const [activeTab, setActiveTab] = useState<string>('chat');
+  // Selected question topic tab inside chat (defaults to 'Purpose' if set, else primaryTopic)
+  const [selectedQuestionTopic, setSelectedQuestionTopic] = useState<string>(
+    activeMeetingPurpose ? 'Purpose' : (primaryTopic || 'Music')
+  );
+
+  useEffect(() => {
+    if (activeMeetingPurpose) {
+      setSelectedQuestionTopic('Purpose');
+    } else if (primaryTopic) {
       setSelectedQuestionTopic(primaryTopic);
     }
+  }, [activeMeetingPurpose, primaryTopic]);
+
+  // Questions for current selected topic (Purpose or Feature)
+  const currentCategoryQuestions = useMemo(() => {
+    if (selectedQuestionTopic === 'Purpose') {
+      return purposeQuestions;
+    }
+    return TOPIC_QUESTIONS[selectedQuestionTopic] || TOPIC_QUESTIONS[primaryTopic] || purposeQuestions;
+  }, [selectedQuestionTopic, purposeQuestions, primaryTopic]);
+
+  const otherTopicQuestions = useMemo(() => {
+    return TOPIC_QUESTIONS[primaryTopic] || TOPIC_QUESTIONS.Music;
   }, [primaryTopic]);
 
-  // Dynamic quick prompts based strictly on the table's active interests
+  const currentQuestions = useMemo(() => {
+    return [...purposeQuestions, ...currentCategoryQuestions];
+  }, [purposeQuestions, currentCategoryQuestions]);
+
+  // Dynamic quick prompts based on meeting purpose and active interests
   const quickPrompts = React.useMemo(() => {
     const list: string[] = [];
+    const purpose = tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null);
+
+    // 1. First add Purpose-Specific Suggestion Questions!
+    const purposeQs = getPurposeQuestions(purpose);
+    purposeQs.forEach(q => list.push(`${q.icon} ${q.text}`));
+
+    // 2. Then add topic questions from selected features
     const topicsToUse = activeInterests.length > 0 
       ? activeInterests.filter(t => t !== 'AI Barista' && t !== 'AI Mitra') 
       : ['Music'];
@@ -436,12 +583,12 @@ export default function LeftAiChatDrawer() {
     topicsToUse.forEach(t => {
       const qList = TOPIC_QUESTIONS[t];
       if (qList && qList.length > 0) {
-        qList.forEach(q => list.push(`${q.icon} ${q.text}`));
+        qList.slice(0, 2).forEach(q => list.push(`${q.icon} ${q.text}`));
       }
     });
 
     return Array.from(new Set(list));
-  }, [activeInterests]);
+  }, [tableInfo?.meetingPurpose, activeInterests]);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -505,15 +652,8 @@ export default function LeftAiChatDrawer() {
 
   const currentTrack = RADIO_STREAMS[currentTrackIndex];
 
-  // Auto-switch question topic when table primary interest changes
-  useEffect(() => {
-    if (primaryTopic) {
-      setSelectedQuestionTopic(primaryTopic);
-    }
-  }, [primaryTopic]);
-
-  // Auto-trigger first AI Mitra message based on selected interests
-  // When the drawer opens fresh (only welcome msg) with real interests, auto-send contextual prompt
+  // Auto-trigger first AI Mitra message based on selected meeting purpose or interests
+  // When the drawer opens fresh (only welcome msg), auto-send contextual prompt
   const hasAutoTriggeredRef = React.useRef(false);
   useEffect(() => {
     if (!isLeftAiChatOpen) {
@@ -521,30 +661,35 @@ export default function LeftAiChatDrawer() {
       return;
     }
     if (hasAutoTriggeredRef.current) return;
-    if (activeInterests.length === 0) return;
     // Wait for welcome message to be the only message
     if (messages.length !== 1) return;
 
     hasAutoTriggeredRef.current = true;
 
-    const autoPrompts: Record<string, string> = {
-      Cricket: "What is the live cricket match score and equation right now?",
-      Movies: "What are today's top Bollywood, South & Hollywood box office records?",
-      Music: "Recommend the best coffee pairings for acoustic lo-fi vibes",
-      News: "What are today's top world, culinary & technology headlines?",
-      Games: "Challenge our table to a café trivia quiz or brain-teaser!",
-      'Short Videos': "What barista latte art techniques are currently going viral?",
-      Food: "What are today's top best-selling chef specials and recommendations?",
-    };
+    let autoPrompt = '';
+    // PRIORITY 1: Meeting Purpose (e.g. Business / Work Meeting)
+    if (activeMeetingPurpose && purposeQuestions.length > 0) {
+      autoPrompt = purposeQuestions[0].text;
+    } else if (activeInterests.length > 0) {
+      const autoPrompts: Record<string, string> = {
+        Cricket: "What is the live cricket match score and equation right now?",
+        Movies: "What are today's top Bollywood, South & Hollywood box office records?",
+        Music: "Recommend the best coffee pairings for acoustic lo-fi vibes",
+        News: "What are today's top world, culinary & technology headlines?",
+        Games: "Challenge our table to a café trivia quiz or brain-teaser!",
+        'Short Videos': "What barista latte art techniques are currently going viral?",
+        Food: "What are today's top best-selling chef specials and recommendations?",
+      };
+      autoPrompt = autoPrompts[primaryTopic] || autoPrompts['Food'] || '';
+    }
 
-    const autoPrompt = autoPrompts[primaryTopic] || autoPrompts['Food'];
     if (autoPrompt) {
       const timer = setTimeout(() => {
         handleSendMessage(autoPrompt);
-      }, 1200);
+      }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [isLeftAiChatOpen, messages.length, activeInterests.length, primaryTopic]);
+  }, [isLeftAiChatOpen, messages.length, activeInterests.length, primaryTopic, activeMeetingPurpose, purposeQuestions]);
 
   // Fetch Topic News
   const fetchNewsForTopic = async (topic: string, force = false) => {
@@ -575,41 +720,89 @@ export default function LeftAiChatDrawer() {
 
   // Generate welcome message
   const getWelcomeText = (topic: string) => {
-    switch (topic) {
-      case 'Cricket':
-        return `🏏 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected Cricket, I'm your live match companion! What would you like to know about today's match, live scores, and café pairings?`;
-      case 'Music':
-        return `🎵 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected Music, I've loaded our café's live Lo-Fi radio and today's trending music news for you! What music vibes or coffee pairings would you like to explore?`;
-      case 'News':
-        return `📰 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected News, I've gathered today's top global, tech, and culinary headlines for you!`;
-      case 'Movies':
-        return `🎬 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected Movies, I've queued up today's box office buzz and cinema headlines for you!`;
-      case 'Games':
-        return `🎮 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected Games, I've prepared table challenges, trivia quizzes and snack pairings for you!`;
-      case 'Short Videos':
-        return `📱 Welcome to Table ${tableInfo.tableNo || 'TableHive'}! Since your table selected Short Videos, let's explore viral barista latte art and trending café reels!`;
-      default:
-        return `Hello! I am your TableHive AI Mitra${tableInfo?.tableNo ? ` at Table #${tableInfo.tableNo}` : ''}. Ask me anything about our menu, coffee roasts, dish pairings, or what to order today!`;
+    const customerName = user?.n || user?.name || 'Friend';
+    const tableNum = tableInfo?.tableNo ? `Table #${tableInfo.tableNo}` : 'ConnectIQ';
+    const purpose = tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null);
+    const vibe = user?.preferences?.vibe || (typeof window !== 'undefined' ? localStorage.getItem('th_vibe') : null);
+    const likes = user?.preferences?.likes || [];
+    const dislikes = user?.preferences?.dislikes || [];
+    const partySize = tableInfo?.peopleCount || 1;
+
+    let intro = `✨ Hello **${customerName}**! Welcome to **${tableNum}**!\nI am **AI Mitra**, your personal ConnectIQ café companion.`;
+
+    if (purpose) {
+      intro += `\n\n🎯 **Meeting Purpose:** *${purpose}*`;
     }
+    if (vibe) {
+      intro += `\n💫 **Table Vibe:** *${vibe}*`;
+    }
+    if (partySize && partySize > 1) {
+      intro += `\n👥 **Party Size:** *${partySize} Guests*`;
+    }
+    if (likes && likes.length > 0) {
+      intro += `\n❤️ **Loved Flavors:** ${likes.join(', ')}`;
+    }
+    if (dislikes && dislikes.length > 0) {
+      intro += `\n🛡️ **Dietary Filter:** Avoiding ${dislikes.join(', ')}`;
+    }
+
+    // PRIORITY 1: Meeting Purpose tailored greeting
+    if (activeMeetingPurpose) {
+      return `${intro}\n\n💼 I have prepared tailored recommendations for your **${purposeMeta.label}**! Ask me for quick pour-overs, mess-free work dining, or tap any question below.`;
+    }
+
+    if (topic === 'Cricket') {
+      return `${intro}\n\n🏏 Live cricket match scorecards are ready! What would you like to know about today's match and snack pairings?`;
+    } else if (topic === 'Music') {
+      return `${intro}\n\n🎵 Live Lo-Fi radio and trending playlist loaded! What music vibes or coffee pairings would you like to explore?`;
+    } else if (topic === 'News') {
+      return `${intro}\n\n📰 Curated global & culinary headlines ready for your table!`;
+    } else if (topic === 'Movies') {
+      return `${intro}\n\n🎬 Box office buzz and cinema headlines are queued up!`;
+    } else if (topic === 'Games') {
+      return `${intro}\n\n🎮 Table trivia quizzes and café challenges are prepared!`;
+    }
+
+    return `${intro}\n\nAsk me anything about our chef specials, pairings, or tap any question below!`;
   };
 
   // Table-specific chat storage key (isolates chat per table number)
   const chatStorageKey = getChatStorageKey(tableInfo?.tableNo ? String(tableInfo.tableNo) : null);
 
   const prevTableNoRef = React.useRef<string | null | undefined>(undefined);
+  const prevPurposeRef = React.useRef<string | null | undefined>(undefined);
+
   useEffect(() => {
     const currentTableNo = tableInfo?.tableNo ? String(tableInfo.tableNo) : null;
+    const currentPurpose = tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null);
 
-    // On initial mount (undefined → something): just load normally
-    // On table change (something → different): reset to fresh welcome
+    // Fresh onboarding trigger: if diner just finished preference onboarding, start fresh chat
+    const isFreshOnboarding = typeof window !== 'undefined' && sessionStorage.getItem('th_fresh_onboarding_mitra') === 'true';
+    if (isFreshOnboarding) {
+      sessionStorage.removeItem('th_fresh_onboarding_mitra');
+      try {
+        localStorage.removeItem(chatStorageKey);
+      } catch (e) {}
+      setMessages([{ role: 'model', text: getWelcomeText(primaryTopic) }]);
+      prevTableNoRef.current = currentTableNo as string | null;
+      prevPurposeRef.current = currentPurpose as string | null;
+      return;
+    }
+
+    // On table or meeting purpose change: reset to fresh tailored welcome
     const isTableChange =
       prevTableNoRef.current !== undefined &&
       prevTableNoRef.current !== currentTableNo;
 
-    prevTableNoRef.current = currentTableNo as string | null;
+    const isPurposeChange =
+      prevPurposeRef.current !== undefined &&
+      prevPurposeRef.current !== currentPurpose;
 
-    if (isTableChange) {
-      // Table switched — always start fresh chat (never leak cross-table messages)
+    prevTableNoRef.current = currentTableNo as string | null;
+    prevPurposeRef.current = currentPurpose as string | null;
+
+    if (isTableChange || isPurposeChange) {
+      // Table or Purpose switched — always start fresh chat with tailored welcome
       setMessages([{ role: 'model', text: getWelcomeText(primaryTopic) }]);
       return;
     }
@@ -626,6 +819,10 @@ export default function LeftAiChatDrawer() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
+          // If first message did not include the newly selected meeting purpose, refresh it
+          if (currentPurpose && !parsed[0]?.text?.includes(currentPurpose)) {
+            parsed[0] = { role: 'model', text: getWelcomeText(primaryTopic) };
+          }
           setMessages(parsed);
           return;
         }
@@ -634,7 +831,7 @@ export default function LeftAiChatDrawer() {
 
     // No saved history for this specific table — show fresh welcome
     setMessages([{ role: 'model', text: getWelcomeText(primaryTopic) }]);
-  }, [tableInfo?.tableNo]);
+  }, [tableInfo?.tableNo, tableInfo?.meetingPurpose]);
 
   // Sync Audio Volume
   useEffect(() => {
@@ -736,7 +933,11 @@ export default function LeftAiChatDrawer() {
   // Helper to get follow-up suggestions based on user query
   const getFollowUpQuestions = (query: string): string[] => {
     const q = query.toLowerCase();
-    if (q.includes('cricket') || q.includes('score') || q.includes('match')) {
+    const purpose = tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null);
+    const p = (purpose || '').toLowerCase();
+
+    // 1. If query is specifically about Cricket or Movies or Music:
+    if (q.includes('cricket') || q.includes('score') || q.includes('match') || q.includes('wicket')) {
       return [
         '🏏 Who is predicted to win today?',
         '🍟 What snacks pair best with the match?',
@@ -754,10 +955,62 @@ export default function LeftAiChatDrawer() {
       return [
         '🎵 Suggest top acoustic & Lo-Fi tracks',
         '🎸 Recommend Bollywood unplugged & indie songs',
-        '🎷 Best relaxing café jazz melodies',
-        '📻 Which radio station do you recommend right now?'
+        '🎷 Best relaxing café jazz melodies'
       ];
     }
+
+    // 2. If user has a selected Meeting Purpose, return Purpose-tailored follow-ups!
+    if (p.includes('business') || p.includes('work') || q.includes('work') || q.includes('meeting') || q.includes('laptop') || q.includes('pour-over')) {
+      return [
+        '💼 Suggest quick pour-overs & quiet snacks for our work meeting',
+        '🥪 Which dishes are mess-free and easy to eat during discussion?',
+        '⚡ Recommend high-focus single-origin coffees & energizing bites'
+      ];
+    }
+    if (p.includes('romantic') || p.includes('date') || p.includes('anniversary')) {
+      return [
+        '💖 Most romantic sharing dessert & mocktail pairing',
+        '💬 Fun conversation starter for our date',
+        '✨ Candlelit drinks and cozy couple dishes'
+      ];
+    }
+    if (p.includes('friend') || p.includes('catching') || p.includes('group')) {
+      return [
+        '🍕 What are the best sharing combos & loaded fries for our group?',
+        '🎯 Challenge our table to a fun café trivia quiz!',
+        '🍹 Refreshing mocktails and snacks for friends'
+      ];
+    }
+    if (p.includes('birthday') || p.includes('celebrat') || p.includes('party')) {
+      return [
+        "🎂 Chef's top celebration combos & sweet treats",
+        '🥂 Signature mocktails for our celebration toast',
+        '🎉 Birthday surprise brownies & party platters'
+      ];
+    }
+    if (p.includes('family') || p.includes('dinner')) {
+      return [
+        '👨‍👩‍👧‍👦 Wholesome family comfort dishes (100% Pure Veg)',
+        '🌱 Top family sharing platters',
+        '🍲 Mild and kid-friendly dishes'
+      ];
+    }
+    if (p.includes('solo') || p.includes('reading') || p.includes('peace')) {
+      return [
+        '📖 Quiet slow-brew coffee & mindful reading snack',
+        '☕ Cozy corner treats and bakery items',
+        '🎧 Calm Lo-Fi acoustic tracks for relaxing'
+      ];
+    }
+    if (p.includes('quick') || p.includes('break') || p.includes('fast')) {
+      return [
+        '⚡ Fast dishes ready in under 10 minutes',
+        '🥐 Grab-and-go artisan coffees & fresh croissants',
+        '⏱️ Fastest chef specials for a quick refuel'
+      ];
+    }
+
+    // 3. General food follow-ups
     if (q.includes('spicy') || q.includes('fries') || q.includes('burger')) {
       return [
         '🥤 What cold drink cools down the spice?',
@@ -768,7 +1021,7 @@ export default function LeftAiChatDrawer() {
     return [
       '⭐ What are your top 3 chef recommendations?',
       '☕ Recommend a signature artisan coffee',
-      '🎬 Tell me the latest Indian movie news'
+      '🍕 Show the best sharing combos & snacks'
     ];
   };
 
@@ -819,7 +1072,17 @@ export default function LeftAiChatDrawer() {
       const res = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: updatedMessages }),
+        body: JSON.stringify({ 
+          messages: updatedMessages,
+          tableNo: tableInfo?.tableNo,
+          userName: user?.n || user?.name || 'Guest',
+          vibe: user?.preferences?.vibe || (typeof window !== 'undefined' ? localStorage.getItem('th_vibe') : null),
+          likes: user?.preferences?.likes || (typeof window !== 'undefined' && localStorage.getItem('th_likes') ? JSON.parse(localStorage.getItem('th_likes')!) : []),
+          dislikes: user?.preferences?.dislikes || (typeof window !== 'undefined' && localStorage.getItem('th_dislikes') ? JSON.parse(localStorage.getItem('th_dislikes')!) : []),
+          meetingPurpose: tableInfo?.meetingPurpose || (typeof window !== 'undefined' ? localStorage.getItem('th_meeting_purpose') : null),
+          peopleCount: tableInfo?.peopleCount,
+          guestNames: tableInfo?.guestNames,
+        }),
       });
 
       const data = await res.json();
@@ -831,12 +1094,24 @@ export default function LeftAiChatDrawer() {
       }
     } catch (err: any) {
       // Intelligent fallback
-      let fallbackReply = `I am your dining companion! Feel free to ask me about Indian cinema blockbusters, live cricket action, café music, or culinary recommendations.`;
       const q = rawQuery.toLowerCase();
-      if (q.includes('cricket') || q.includes('score') || q.includes('match')) {
-        fallbackReply = `🏏 Right now in live cricket: India and top international series are delivering electrifying action! Ask me about specific team match equations or players!`;
+      const p = (activeMeetingPurpose || '').toLowerCase();
+      let fallbackReply = `I am your dining companion! Feel free to ask me about culinary recommendations, artisan brews, live cricket scores, or café music.`;
+
+      if (p.includes('business') || p.includes('work') || q.includes('work') || q.includes('meeting') || q.includes('business') || q.includes('pour-over') || q.includes('mess-free') || q.includes('laptop')) {
+        fallbackReply = `💼 **High-Focus Recommendations for Your Business & Work Meeting:**\n\n• ☕ **Artisan Espresso** & **Golden Crema Cappuccino** — clean antioxidant caffeine boost to keep your focus razor-sharp without jitters.\n• 🥪 **Mess-Free Working Bites:** **Paneer Tikka Crostini** and **Grilled Pesto Panini Sandwich** — toasted to perfection, easy to eat while reviewing documents or typing on laptops without oily fingers!\n• 🍪 **Desk Energizer:** Warm **Dark Chocolate Fudge Brownie** to maintain brainstorming momentum.\n\nTap **+ Add** on any dish below to add directly to your shared table cart!`;
+      } else if (p.includes('romantic') || p.includes('date') || p.includes('anniversary') || q.includes('romantic') || q.includes('date')) {
+        fallbackReply = `💖 **Curated Pairings for Your Romantic Date:**\n\n• 🍓 **Signature Sweet Pairing:** Warm **Dark Chocolate Fudge Brownie** paired with our velvety **Vanilla Bean Cheesecake** with two spoons!\n• 🍹 **Intimate Coolers:** **Iced Salted Caramel Frappé** & artisan fruit refreshers.\n• 🍕 **Sharing Platter:** Hand-tossed **Truffle Margherita Pizza** with fresh basil oil.\n\n💬 *Date Conversation Prompt:* 'What is your absolute happiest travel memory together?'`;
+      } else if (p.includes('friend') || p.includes('catch') || q.includes('friend') || q.includes('sharing')) {
+        fallbackReply = `🍕 **Table Match for Catching Up with Friends:**\n\n• 🔥 **ConnectIQ Fiesta Combo:** 1 Pizza + 1 Brioche Burger + 2 Iced Coolers — perfect value for friends to share!\n• 🍟 **Snack Favorite:** Hot **Crispy Peri-Peri Fries** with double garlic dip.\n• 🎯 **Table Challenge:** Check the **Café Games & Trivia** tab or ask me: *'Give our table a 60-second Bollywood trivia challenge!'*`;
+      } else if (p.includes('birthday') || p.includes('celebrat') || q.includes('birthday') || q.includes('party')) {
+        fallbackReply = `🎂 **Festive Celebration Specials for Your Table:**\n\n• 🎉 **Celebration Platter:** Decadent warm **Dark Chocolate Fudge Brownie** with vanilla cream and chocolate drizzle — perfect for a mini table celebration!\n• 🥂 **Toast Sips:** Chilled **Iced Salted Caramel Frappé** and refreshing seasonal coolers.\n• 🍕 **Crowd Feeder:** Our **ConnectIQ Fiesta Combo** with artisan pizza and loaded snacks!`;
+      } else if (p.includes('family') || q.includes('family') || q.includes('kid')) {
+        fallbackReply = `👨‍👩‍👧‍👦 **Wholesome Family Comfort Feast (100% Pure Veg):**\n\n• 🍕 **Truffle Margherita Pizza** — classic, mild, and loved by children and elders alike.\n• 🥖 **Paneer Tikka Crostini** & warm **Artisan Herb Bread** — savory comfort with zero heavy grease.\n• ☕ **Golden Crema Cappuccino** for adults and chilled chocolate shakes for the younger diners.\n\nEverything is strictly 100% pure vegetarian!`;
+      } else if (q.includes('cricket') || q.includes('score') || q.includes('match')) {
+        fallbackReply = `🏏 Right now in live cricket: India and top international series are delivering electrifying action! Match the thrill with our hot **Crispy Peri-Peri Fries** and a chilled **Iced Salted Caramel Frappé**!`;
       } else if (q.includes('movie') || q.includes('film') || q.includes('cinema')) {
-        fallbackReply = `🎬 Indian cinema is on fire right now! From Pushpa 2's mass trailer breaking records to Stree 2's historic ₹600 Cr box office run and Kalki 2898 AD's epic universe, there's so much to talk about!`;
+        fallbackReply = `🎬 Indian cinema is on fire right now! From Pushpa 2's mass trailer breaking records to Stree 2's historic ₹600 Cr box office run, there's so much to talk about! Enjoy with **Crispy Peri-Peri Fries**.`;
       } else if (q.includes('music') || q.includes('lo-fi') || q.includes('lofi') || q.includes('song') || q.includes('artist') || q.includes('track') || q.includes('playlist') || q.includes('acoustic') || q.includes('jazz') || q.includes('bollywood') || q.includes('indie') || q.includes('trending') || q.includes('new song')) {
         fallbackReply = `🎶 **Top Trending & New Songs (2025–2026) — AI Mitra's Picks:**\n\n🔥 **Bollywood Chartbusters:**\n• "Aaj Ki Raat" & "Aayi Nai" — *Stree 2* (Sachin-Jigar) — High-energy dance anthem!\n• "Tauba Tauba" — *Bad Newz* (Karan Aujla) — Global Punjabi viral beat\n• "Sajni Re" — *Laapataa Ladies* (Arijit Singh) — Pure acoustic romance\n• "Angaaron" — *Pushpa 2* (Shreya Ghoshal & DSP) — Folk-pop blockbuster\n• "Pehle Bhi Main" — *Animal* (Vishal Mishra) — Deep emotional melody\n\n✨ **Indie Pop Gems:**\n• "Jo Tum Mere Ho" & "Husn" — *Anuv Jain* — Warm acoustic & soul-stirring poetry\n• "Tu Hai Kahaan" — *AUR* — Mellow late-night chill vibes\n• "Ve Haaniyaan" — *Danny, Avvy Sra* — Melodious romantic acoustic\n• "Suniyan Suniyan" — *Juss x MixSingh* — Lo-fi chill pop\n\n🌟 **Global Hits:**\n• "Die With A Smile" — *Lady Gaga & Bruno Mars* — Classic soul & piano ballad\n• "Espresso" — *Sabrina Carpenter* — Funky viral café pop ☕\n• "Birds of a Feather" — *Billie Eilish* — Ethereal melodic chill\n\n👉 Check the **Music Feed** tab to explore all 15 tracks with filters and tune into our **6 Live Café Radio Stations**!`;
       }
@@ -876,13 +1151,6 @@ export default function LeftAiChatDrawer() {
       default: return <Sparkles className="w-3.5 h-3.5 text-amber-300" />;
     }
   };
-
-  // Available topics for selectable questions (strictly derived from user's choice)
-  const availableQuestionTopics = activeInterests.length > 0 
-    ? activeInterests.filter(t => t !== 'AI Barista' && t !== 'AI Mitra') 
-    : ['Music'];
-
-  const currentQuestions = TOPIC_QUESTIONS[selectedQuestionTopic] || TOPIC_QUESTIONS[primaryTopic] || TOPIC_QUESTIONS.Music;
 
   // Tabs for the drawer: always [AI Chat] first, followed by topic feeds
   const availableTabs = [
@@ -932,13 +1200,19 @@ export default function LeftAiChatDrawer() {
             </div>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="font-bold text-sm tracking-wide leading-tight text-white">AI Mitra</h3>
                 <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
                   Live
                 </span>
+                {activeMeetingPurpose && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/30 text-purple-100 border border-purple-400/50 flex items-center gap-1 shadow-2xs truncate max-w-[140px]">
+                    <span>{purposeMeta.emoji}</span>
+                    <span className="truncate">{purposeMeta.label.split('/')[0].trim()}</span>
+                  </span>
+                )}
                 {primaryTopic && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/30 truncate max-w-[100px]">
+                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 truncate max-w-[80px]">
                     {primaryTopic}
                   </span>
                 )}
@@ -1096,10 +1370,10 @@ export default function LeftAiChatDrawer() {
               </div>
             )}
 
-            {/* Topic Category Switcher for Selectable Questions — auto-rotates every 20s */}
-            <div className="bg-purple-50/80 border-b border-purple-100/70 flex-shrink-0">
+            {/* Category Switcher for Selectable Questions (Purpose + Entertainment Features) */}
+            <div className="bg-purple-50/90 border-b border-purple-100 flex-shrink-0">
               <div className="px-3.5 py-2 flex items-center justify-between text-xs">
-                <span className="text-[11px] font-bold text-purple-900 flex items-center gap-1">
+                <span className="text-[11px] font-extrabold text-purple-950 flex items-center gap-1">
                   <Sparkles className="w-3.5 h-3.5 text-purple-600" />
                   <span>Selectable Questions:</span>
                 </span>
@@ -1109,32 +1383,40 @@ export default function LeftAiChatDrawer() {
                     <button
                       key={t}
                       onClick={() => setSelectedQuestionTopic(t)}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-all ${
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                         selectedQuestionTopic === t
                           ? 'bg-purple-700 text-white shadow-xs'
                           : 'bg-white text-purple-700 border border-purple-200 hover:bg-purple-100'
                       }`}
                     >
-                      {t === 'Cricket' ? '🏏 Cricket' : t === 'Music' ? '🎵 Music' : t === 'Food' ? '🍔 Food' : t}
+                      {t === 'Purpose' 
+                        ? `${purposeMeta.emoji} ${purposeMeta.label.split('/')[0].trim()}` 
+                        : t === 'Cricket' ? '🏏 Cricket' 
+                        : t === 'Music' ? '🎵 Music' 
+                        : t === 'News' ? '📰 News'
+                        : t === 'Movies' ? '🎬 Movies'
+                        : t === 'Games' ? '🎮 Games'
+                        : t}
                     </button>
                   ))}
                 </div>
               </div>
-              {/* Auto-rotate progress bar — resets every 20s */}
-              <div className="h-0.5 bg-purple-100 overflow-hidden">
-                <div
-                  key={selectedQuestionTopic}
-                  className="h-full bg-gradient-to-r from-purple-500 to-indigo-500"
-                  style={{ animation: 'autoRotateBar 20s linear forwards' }}
-                />
+
+              {/* ✨ DIRECT TOP QUESTION CHIPS (Always visible right here at the top for whatever category is active!) */}
+              <div className="px-3 py-1.5 bg-white/95 border-t border-purple-100/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {currentCategoryQuestions.map((q, qIdx) => (
+                  <button
+                    key={qIdx}
+                    onClick={() => handleSendMessage(q.text)}
+                    disabled={isLoading}
+                    className="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-950 transition-all whitespace-nowrap flex items-center gap-1.5 shadow-2xs hover:shadow-xs flex-shrink-0 cursor-pointer"
+                  >
+                    <span>{q.icon}</span>
+                    <span className="max-w-[220px] truncate">{q.text}</span>
+                  </button>
+                ))}
               </div>
             </div>
-            <style>{`
-              @keyframes autoRotateBar {
-                from { width: 0%; }
-                to   { width: 100%; }
-              }
-            `}</style>
 
             {/* Message Thread */}
             <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3.5 bg-slate-50/40">
@@ -1174,60 +1456,222 @@ export default function LeftAiChatDrawer() {
 
                     {/* ✨ AUTOMATICALLY SHOW SELECTABLE QUESTION CARDS UNDER INITIAL WELCOME */}
                     {idx === 0 && !isUser && (
-                      <div className="ml-9 mt-1.5 flex flex-col gap-2 max-w-[95%] w-full animate-fade-in">
-                        <div className="flex items-center justify-between px-1">
-                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
-                            <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
-                            Tap any question to ask AI Mitra:
-                          </span>
-                          <span className="text-[10px] text-purple-700 font-bold bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">
-                            {selectedQuestionTopic}
-                          </span>
-                        </div>
+                      <div className="ml-9 mt-2 flex flex-col gap-2.5 max-w-[95%] w-full animate-fade-in">
+                        {/* 🎯 PURPOSE RECOMMENDATIONS BANNER & QUESTIONS */}
+                        {purposeQuestions.length > 0 && (
+                          <div className="rounded-2xl border border-purple-200/90 bg-gradient-to-b from-purple-50/90 via-purple-50/40 to-white p-3 shadow-xs flex flex-col gap-2">
+                            <div className="flex items-center justify-between px-1">
+                              <span className="text-[10px] font-black text-purple-950 uppercase tracking-wider flex items-center gap-1.5">
+                                <span className="text-sm">{purposeMeta.emoji}</span>
+                                Tailored for {purposeMeta.label}:
+                              </span>
+                              <span className="text-[9px] font-bold text-purple-700 bg-purple-100/90 px-2 py-0.5 rounded-full border border-purple-200 shadow-2xs">
+                                Tap Question
+                              </span>
+                            </div>
 
-                        <div className="grid grid-cols-1 gap-1.5">
-                          {currentQuestions.map((q, qIdx) => (
-                            <button
-                              key={qIdx}
-                              onClick={() => handleSendMessage(q.text)}
-                              disabled={isLoading}
-                              className="p-2.5 rounded-2xl bg-white hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 border border-purple-200/80 hover:border-purple-400 shadow-xs hover:shadow-sm text-left transition-all flex items-center justify-between gap-2.5 group"
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="w-8 h-8 rounded-xl bg-purple-100 group-hover:bg-purple-200 flex items-center justify-center text-sm flex-shrink-0 transition-colors">
-                                  {q.icon}
-                                </span>
-                                <div className="min-w-0">
-                                  <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-1.5 py-0.2 rounded-md mb-0.5 border border-purple-200">
-                                    {q.category}
-                                  </span>
-                                  <p className="text-xs font-semibold text-slate-800 group-hover:text-purple-950 leading-snug">
-                                    {q.text}
-                                  </p>
-                                </div>
+                            <div className="grid grid-cols-1 gap-1.5">
+                              {purposeQuestions.map((q, qIdx) => (
+                                <button
+                                  key={qIdx}
+                                  onClick={() => handleSendMessage(q.text)}
+                                  disabled={isLoading}
+                                  className="p-2.5 rounded-xl bg-white hover:bg-gradient-to-r hover:from-purple-100/60 hover:to-indigo-50 border border-purple-200 hover:border-purple-400 shadow-2xs hover:shadow-xs text-left transition-all flex items-center justify-between gap-2.5 group cursor-pointer"
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span className="w-8 h-8 rounded-lg bg-purple-100 group-hover:bg-purple-200 flex items-center justify-center text-sm flex-shrink-0 transition-colors">
+                                      {q.icon}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-1.5 py-0.2 rounded mb-0.5 border border-purple-200">
+                                        {q.category}
+                                      </span>
+                                      <p className="text-xs font-semibold text-slate-800 group-hover:text-purple-950 leading-snug">
+                                        {q.text}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <ArrowRight className="w-4 h-4 text-purple-400 group-hover:text-purple-700 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* ⚡ TOPIC QUESTIONS (CRICKET, MUSIC, MOVIES, NEWS, TRIVIA) */}
+                        {otherTopicQuestions && otherTopicQuestions.length > 0 && (
+                          <div className="flex flex-col gap-1.5 mt-0.5">
+                            <div className="flex items-center justify-between px-1">
+                              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1">
+                                <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
+                                Table Feature Questions:
+                              </span>
+                              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                                {availableQuestionTopics.map(topic => (
+                                  <button
+                                    key={topic}
+                                    onClick={() => setSelectedQuestionTopic(topic)}
+                                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full border transition-all cursor-pointer ${
+                                      selectedQuestionTopic === topic
+                                        ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:border-purple-300'
+                                    }`}
+                                  >
+                                    {topic}
+                                  </button>
+                                ))}
                               </div>
-                              <ArrowRight className="w-4 h-4 text-purple-400 group-hover:text-purple-700 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-1.5">
+                              {otherTopicQuestions.map((q, qIdx) => (
+                                <button
+                                  key={qIdx}
+                                  onClick={() => handleSendMessage(q.text)}
+                                  disabled={isLoading}
+                                  className="p-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 hover:border-purple-300 shadow-2xs text-left transition-all flex items-center justify-between gap-2.5 group cursor-pointer"
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <span className="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-purple-100 flex items-center justify-center text-sm flex-shrink-0 transition-colors">
+                                      {q.icon}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <span className="inline-block text-[9px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded mb-0.5 border border-slate-200">
+                                        {q.category}
+                                      </span>
+                                      <p className="text-xs font-semibold text-slate-800 group-hover:text-purple-900 leading-snug">
+                                        {q.text}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-purple-700 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Interactive Dish Cards for any mentioned café recommendations */}
+                    {(() => {
+                      if (isUser) return null;
+                      const lowerText = msg.text.toLowerCase();
+                      
+                      // Find dishes mentioned in this response
+                      const mentioned = (mockMenu || []).filter(m => {
+                        const mName = m.name.toLowerCase();
+                        if (lowerText.includes(mName)) return true;
+                        if (mName.includes('espresso') && lowerText.includes('espresso')) return true;
+                        if (mName.includes('cappuccino') && lowerText.includes('cappuccino')) return true;
+                        if (mName.includes('panini') && lowerText.includes('panini')) return true;
+                        if (mName.includes('crostini') && lowerText.includes('crostini')) return true;
+                        if (mName.includes('brownie') && lowerText.includes('brownie')) return true;
+                        if (mName.includes('latte') && lowerText.includes('latte')) return true;
+                        if (mName.includes('cheesecake') && lowerText.includes('cheesecake')) return true;
+                        if (mName.includes('fries') && lowerText.includes('fries')) return true;
+                        if (mName.includes('pizza') && lowerText.includes('pizza')) return true;
+                        if (mName.includes('burger') && lowerText.includes('burger')) return true;
+                        if (mName.includes('frappé') && (lowerText.includes('frappe') || lowerText.includes('frappé'))) return true;
+                        return false;
+                      }).slice(0, 3);
+
+                      if (mentioned.length === 0) return null;
+
+                      return (
+                        <div className="ml-9 mt-1.5 flex flex-col gap-1.5 max-w-[95%] w-full animate-fade-in">
+                          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1">
+                            <Sparkles className="w-3 h-3 text-purple-600" />
+                            Suggested Dishes from Menu:
+                          </span>
+                          <div className="grid grid-cols-1 gap-1.5">
+                            {mentioned.map(dish => (
+                              <div 
+                                key={dish.id}
+                                className="flex items-center justify-between p-2 rounded-xl bg-purple-50/80 hover:bg-purple-100/80 border border-purple-200/90 shadow-2xs gap-2 transition-all"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-200 flex-shrink-0 relative border border-purple-200">
+                                    <img src={dish.img} alt={dish.name} className="w-full h-full object-cover" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <h5 className="font-bold text-xs text-slate-900 truncate">{dish.name}</h5>
+                                    <span className="text-[11px] font-mono font-bold text-purple-700">₹{dish.price}</span>
+                                  </div>
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    addToCart(dish, undefined, 'Table Share');
+                                    showToast(`Added ${dish.name} to table cart! 🍽️`, 'success');
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold transition-all flex items-center gap-1 shadow-2xs flex-shrink-0 cursor-pointer active:scale-95"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                  <span>Add</span>
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    {/* Follow-up Selectable Questions under AI responses (Prioritizes Active Meeting Purpose!) */}
+                    {(() => {
+                      const textLower = msg.text.toLowerCase();
+                      const isCricketQuery = textLower.includes('cricket') || textLower.includes('wicket') || textLower.includes('match') || textLower.includes('overs');
+                      const isMovieQuery = textLower.includes('movie') || textLower.includes('cinema') || textLower.includes('trailer') || textLower.includes('box office');
+                      const isMusicQuery = textLower.includes('music') || textLower.includes('song') || textLower.includes('radio') || textLower.includes('track');
+
+                      let followUpList: string[] = [];
+                      if (isCricketQuery) {
+                        followUpList = [
+                          '🏏 Who is predicted to win today?',
+                          '🍟 What snacks pair best with the match?',
+                          '☕ What iced beverages keep you refreshed?'
+                        ];
+                      } else if (isMovieQuery) {
+                        followUpList = [
+                          '🎬 Tell me about Pushpa 2: The Rule records',
+                          '🍿 Best snacks for Bollywood movies?',
+                          '👻 Why is Stree 2 such a huge hit?'
+                        ];
+                      } else if (isMusicQuery) {
+                        followUpList = [
+                          '🎵 Suggest top acoustic & Lo-Fi tracks',
+                          '🎸 Recommend Bollywood unplugged & indie songs',
+                          '🎷 Best relaxing café jazz melodies'
+                        ];
+                      } else if (activeMeetingPurpose && purposeQuestions.length > 0) {
+                        // Priority: Active Meeting Purpose (e.g. Business & Work Meeting)!
+                        followUpList = purposeQuestions.map(q => `${q.icon} ${q.text}`);
+                      } else if (msg.followUps && msg.followUps.length > 0) {
+                        followUpList = msg.followUps;
+                      } else {
+                        followUpList = [
+                          '⭐ What are your top 3 chef recommendations?',
+                          '☕ Recommend a signature artisan coffee',
+                          '🍕 Show the best sharing combos & snacks'
+                        ];
+                      }
+
+                      if (!followUpList || followUpList.length === 0) return null;
+
+                      return (
+                        <div className="ml-9 mt-1.5 flex flex-wrap gap-1.5 max-w-[95%]">
+                          {followUpList.map((fu, fIdx) => (
+                            <button
+                              key={fIdx}
+                              onClick={() => handleSendMessage(fu)}
+                              disabled={isLoading}
+                              className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white hover:bg-purple-100/90 border border-purple-200 hover:border-purple-400 text-purple-950 transition-all shadow-2xs hover:shadow-xs text-left cursor-pointer flex items-center gap-1.5"
+                            >
+                              <span>{fu}</span>
                             </button>
                           ))}
                         </div>
-                      </div>
-                    )}
-
-                    {/* Follow-up Selectable Questions under AI responses */}
-                    {msg.followUps && msg.followUps.length > 0 && (
-                      <div className="ml-9 mt-1 flex flex-wrap gap-1.5 max-w-[92%]">
-                        {msg.followUps.map((fu, fIdx) => (
-                          <button
-                            key={fIdx}
-                            onClick={() => handleSendMessage(fu)}
-                            disabled={isLoading}
-                            className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white hover:bg-purple-100/70 border border-purple-200/90 text-purple-900 transition-all shadow-2xs hover:shadow-xs text-left"
-                          >
-                            {fu}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -1273,7 +1717,9 @@ export default function LeftAiChatDrawer() {
                 ref={inputRef}
                 type="text"
                 placeholder={
-                  activeInterests.length > 0
+                  activeMeetingPurpose
+                    ? `Ask AI Mitra for ${purposeMeta.label.split('/')[0].trim()} recommendations & pairings...`
+                    : activeInterests.length > 0
                     ? `Ask AI Mitra about ${activeInterests.join(', ')} & café pairings...`
                     : "Ask AI Mitra about coffee, desserts, music & recommendations..."
                 }

@@ -15,7 +15,7 @@ export const AiMitraScreen: React.FC<AiMitraScreenProps> = ({
     {
       id: 'init-1',
       role: 'model',
-      text: `Hello ${userName}! 👋 I am **AI Mitra**, your personal dining and music companion at **TableHive Café** (Table #${tableNumber}). How can I delight your table today?`,
+      text: `Hello ${userName}! 👋 I am **AI Mitra**, your personal dining and music companion at **ConnectIQ Café** (Table #${tableNumber}). How can I delight your table today?`,
     },
   ]);
   const [inputText, setInputText] = useState('');
@@ -64,7 +64,7 @@ export const AiMitraScreen: React.FC<AiMitraScreenProps> = ({
       });
 
       const data = await response.json();
-      const reply = data.reply || "I am right here at your TableHive table! Try asking for dish pairings or trending music!";
+      const reply = data.reply || "I am right here at your ConnectIQ table! Try asking for dish pairings or trending music!";
 
       setMessages((prev) => [
         ...prev,
@@ -80,7 +80,7 @@ export const AiMitraScreen: React.FC<AiMitraScreenProps> = ({
         {
           id: `m-${Date.now()}`,
           role: 'model',
-          text: "🎶 **Trending Now at TableHive:** Stree 2's *Aaj Ki Raat*, Anuv Jain's *Jo Tum Mere Ho*, and Sabrina Carpenter's *Espresso*! Check out our **Music** tab for live radio and 15+ new chartbuster tracks!",
+          text: "🎶 **Trending Now at ConnectIQ:** Stree 2's *Aaj Ki Raat*, Anuv Jain's *Jo Tum Mere Ho*, and Sabrina Carpenter's *Espresso*! Check out our **Music** tab for live radio and 15+ new chartbuster tracks!",
         },
       ]);
     } finally {
@@ -113,7 +113,7 @@ export const AiMitraScreen: React.FC<AiMitraScreenProps> = ({
               {
                 id: `init-${Date.now()}`,
                 role: 'model',
-                text: `Welcome back ${userName}! What would you like to explore on our TableHive menu or music playlists?`,
+                text: `Welcome back ${userName}! What would you like to explore on our ConnectIQ menu or music playlists?`,
               },
             ])
           }

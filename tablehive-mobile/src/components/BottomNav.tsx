@@ -1,12 +1,13 @@
 import React from 'react';
-import { Utensils, ShoppingBag, Sparkles, Music2, Trophy } from 'lucide-react';
+import { Utensils, ShoppingBag, Clock, Gamepad2, Sparkles, User } from 'lucide-react';
 
-export type TabType = 'menu' | 'cart' | 'ai' | 'music' | 'cricket';
+export type TabType = 'menu' | 'cart' | 'track' | 'fun' | 'ai' | 'profile' | 'pay' | 'feedback';
 
 interface BottomNavProps {
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
   cartCount: number;
+  hasActiveOrder: boolean;
   isPlayingMusic: boolean;
 }
 
@@ -14,28 +15,41 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   setActiveTab,
   cartCount,
+  hasActiveOrder,
   isPlayingMusic,
 }) => {
-  const navItems = [
-    { id: 'menu' as TabType, label: 'Menu', icon: Utensils },
-    { id: 'cart' as TabType, label: 'Cart', icon: ShoppingBag, badge: cartCount },
-    { id: 'ai' as TabType, label: 'AI Mitra', icon: Sparkles, highlight: true },
-    { id: 'music' as TabType, label: 'Music', icon: Music2, isLiveAudio: isPlayingMusic },
-    { id: 'cricket' as TabType, label: 'Cricket', icon: Trophy, liveDot: true },
+  const navItems: {
+    id: TabType;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+    hasLiveDot?: boolean;
+    isAudioPlaying?: boolean;
+    highlight?: boolean;
+  }[] = [
+    { id: 'menu', label: 'Menu', icon: Utensils },
+    { id: 'cart', label: 'Cart', icon: ShoppingBag, badge: cartCount },
+    { id: 'track', label: 'Track', icon: Clock, hasLiveDot: hasActiveOrder },
+    { id: 'fun', label: 'Fun Hub', icon: Gamepad2, isAudioPlaying: isPlayingMusic },
+    { id: 'ai', label: 'AI Mitra', icon: Sparkles, highlight: true },
+    { id: 'profile', label: 'Profile', icon: User },
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-50 px-3 py-2 pb-safe shadow-lg">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/90 z-50 px-2 py-1.5 pb-safe shadow-lg">
       <div className="max-w-md mx-auto flex items-center justify-around">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = activeTab === item.id;
+          const isActive =
+            activeTab === item.id ||
+            (item.id === 'cart' && activeTab === 'pay') ||
+            (item.id === 'profile' && activeTab === 'feedback');
 
           return (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`relative flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition-all duration-200 cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center py-1 px-2 rounded-2xl transition-all duration-200 cursor-pointer min-w-[50px] ${
                 isActive
                   ? 'text-brand-600 scale-105 font-bold'
                   : 'text-slate-500 hover:text-slate-800 font-medium'
@@ -44,34 +58,34 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               <div className="relative">
                 <Icon
                   className={`w-5 h-5 transition-transform ${
-                    isActive ? 'scale-110 stroke-[2.5]' : 'stroke-[1.8]'
+                    isActive ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
                   } ${item.highlight && isActive ? 'text-purple-600' : ''}`}
                 />
 
-                {/* Cart Badge */}
+                {/* Cart Quantity Badge */}
                 {Boolean(item.badge && item.badge > 0) && (
-                  <span className="absolute -top-1.5 -right-2 bg-rose-500 text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs animate-bounce">
+                  <span className="absolute -top-1.5 -right-2 bg-rose-500 text-white text-[9px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs animate-bounce">
                     {item.badge}
                   </span>
                 )}
 
-                {/* Audio Equalizer Mini Icon */}
-                {item.isLiveAudio && (
-                  <span className="absolute -top-1 -right-2 flex items-end gap-0.5 h-3">
-                    <span className="w-0.5 bg-amber-500 animate-equalizer-1" />
-                    <span className="w-0.5 bg-amber-500 animate-equalizer-2" />
-                    <span className="w-0.5 bg-amber-500 animate-equalizer-3" />
-                  </span>
+                {/* Live Order Pulsing Dot */}
+                {item.hasLiveDot && !isActive && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse" />
                 )}
 
-                {/* Cricket Live Red Dot */}
-                {item.liveDot && (
-                  <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                {/* Live Audio Streaming Mini Equalizer */}
+                {item.isAudioPlaying && (
+                  <span className="absolute -top-1 -right-2 flex items-end gap-0.5 h-2.5">
+                    <span className="w-0.5 bg-amber-500 animate-pulse h-2" />
+                    <span className="w-0.5 bg-amber-500 animate-pulse h-3" />
+                    <span className="w-0.5 bg-amber-500 animate-pulse h-1.5" />
+                  </span>
                 )}
               </div>
 
               <span
-                className={`text-[10px] mt-1 tracking-tight ${
+                className={`text-[9px] mt-1 tracking-tight truncate max-w-[56px] ${
                   isActive ? 'font-bold' : 'font-medium text-slate-500'
                 }`}
               >
@@ -79,7 +93,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
               </span>
 
               {isActive && (
-                <span className="absolute bottom-0 w-6 h-0.5 rounded-full bg-brand-600" />
+                <span className="absolute bottom-0 w-5 h-0.5 rounded-full bg-brand-600" />
               )}
             </button>
           );

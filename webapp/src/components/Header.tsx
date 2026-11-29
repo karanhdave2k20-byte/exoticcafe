@@ -12,14 +12,14 @@ export default function Header() {
   const isEnteringFlow = pathname === '/' || pathname === '/table-select' || pathname === '/login';
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/80 border-b border-purple-100/80 px-4 sm:px-6 lg:px-8 py-2.5 backdrop-blur-xl shadow-xs transition-all">
+    <header className="sticky top-0 z-40 w-full bg-white/95 border-b border-warm-border px-4 sm:px-6 lg:px-8 py-2.5 backdrop-blur-xl shadow-xs transition-all">
       <div className="max-w-[1920px] mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Mobile Menu Hamburger (Visible on mobile/tablet when inside session) */}
           {!isEnteringFlow && (
             <button
               onClick={() => setIsLeftNavOpen(true)}
-              className="lg:hidden p-1.5 rounded-xl text-slate-700 hover:text-purple-700 hover:bg-purple-50 active:scale-95 transition-all"
+              className="lg:hidden p-1.5 rounded-xl text-roast-900 hover:text-caramel-600 hover:bg-caramel-50 active:scale-95 transition-all cursor-pointer"
               aria-label="Open Navigation Menu"
               title="Open Navigation"
             >
@@ -27,21 +27,21 @@ export default function Header() {
             </button>
           )}
 
-          {/* TableHive Logo & Brand */}
+          {/* ConnectIQ Logo & Brand */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl p-[1.5px] bg-gradient-to-tr from-purple-600 via-indigo-600 to-purple-400 shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
+            <div className="h-9 sm:h-10 rounded-xl p-0.5 bg-roast-900 border border-caramel-500/40 shadow-sm group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
               <img 
-                src="/tablehive_logo.jpg" 
-                alt="TableHive Logo" 
-                className="w-full h-full object-cover rounded-[14px]"
+                src="/connectiq_logo.png" 
+                alt="ConnectIQ Café Logo" 
+                className="h-full w-auto object-contain rounded-lg"
               />
             </div>
             <div className="flex flex-col">
               <span className="font-sans text-lg sm:text-xl font-black tracking-tight text-roast-900 leading-none">
-                TableHive
+                Connect<span className="text-caramel-500">IQ</span>
               </span>
-              <span className="text-[10px] text-purple-700 font-bold tracking-widest uppercase hidden sm:inline">
-                Social Dining
+              <span className="text-[10px] text-caramel-700 font-extrabold tracking-widest uppercase hidden sm:inline mt-0.5">
+                Café • Connect • Enjoy
               </span>
             </div>
           </Link>
@@ -52,12 +52,12 @@ export default function Header() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsLeftAiChatOpen(prev => !prev)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-50 to-indigo-50 hover:from-purple-100 hover:to-indigo-100 text-purple-900 border border-purple-200 text-xs font-bold transition-all shadow-xs cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-caramel-50 to-amber-50 hover:from-caramel-100 hover:to-amber-100 text-roast-900 border border-caramel-200 text-xs font-bold transition-all shadow-xs cursor-pointer"
               title="Open AI Mitra Chat"
             >
-              <Bot className="w-4 h-4 text-purple-600" />
+              <Bot className="w-4 h-4 text-caramel-600" />
               <span className="hidden sm:inline">AI Mitra</span>
-              <Sparkles className="w-3 h-3 text-amber-500 animate-pulse" />
+              <Sparkles className="w-3 h-3 text-caramel-500 animate-pulse" />
             </button>
           </div>
         )}

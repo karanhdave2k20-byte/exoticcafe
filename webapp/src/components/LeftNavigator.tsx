@@ -70,7 +70,7 @@ export default function LeftNavigator() {
       {(!isLeftAiChatOpen && pathname === '/menu') && (
         <button
           onClick={() => setIsLeftAiChatOpen(true)}
-          className="lg:hidden fixed left-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-2 pl-2.5 pr-3 py-2 bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white rounded-r-2xl shadow-xl hover:shadow-purple-500/30 hover:scale-105 transition-all duration-200 group border-y border-r border-purple-400/30"
+          className="lg:hidden fixed left-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-2 pl-2.5 pr-3 py-2 bg-gradient-to-r from-roast-900 to-caramel-700 hover:from-roast-800 hover:to-caramel-600 text-white rounded-r-2xl shadow-xl hover:shadow-caramel-500/30 hover:scale-105 transition-all duration-200 group border-y border-r border-caramel-400/40"
           title="Open AI Mitra Chat"
           aria-label="Open AI Mitra Chat"
         >
@@ -186,20 +186,22 @@ export default function LeftNavigator() {
           <aside className="fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-slate-200 shadow-2xl flex flex-col justify-between py-4 px-3 lg:hidden animate-slide-right">
             <div>
               {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-3 px-1 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-3 px-1 border-b border-warm-border">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl overflow-hidden shadow-sm">
-                    <img src="/tablehive_logo.jpg" alt="TableHive" className="w-full h-full object-cover" />
+                  <div className="h-8 rounded-lg overflow-hidden shadow-sm bg-roast-900 border border-caramel-500/30 p-0.5">
+                    <img src="/connectiq_logo.png" alt="ConnectIQ Café Logo" className="h-full w-auto object-contain rounded" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-slate-900 leading-none">TableHive</h3>
-                    <p className="text-[10px] text-slate-500 font-medium mt-0.5">Table #{currentTable}</p>
+                    <h3 className="font-bold text-sm text-roast-900 leading-none">
+                      Connect<span className="text-caramel-500">IQ</span>
+                    </h3>
+                    <p className="text-[10px] text-caramel-700 font-medium mt-0.5">Table #{currentTable}</p>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setIsLeftNavOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-roast-900 hover:bg-warm-subtle"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -212,7 +214,7 @@ export default function LeftNavigator() {
                     setIsLeftNavOpen(false);
                     setIsLeftAiChatOpen(true);
                   }}
-                  className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-md hover:shadow-purple-500/20 transition-all"
+                  className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-roast-900 via-roast-800 to-caramel-700 text-white shadow-md hover:shadow-caramel-500/20 transition-all border border-caramel-500/30"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
@@ -223,10 +225,10 @@ export default function LeftNavigator() {
                         <span className="text-xs font-bold">AI Mitra Chat</span>
                         <Sparkles className="w-3 h-3 text-amber-300" />
                       </div>
-                      <p className="text-[10px] text-purple-200">Dish pairings & café friend</p>
+                      <p className="text-[10px] text-caramel-200">Dish pairings & café friend</p>
                     </div>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-purple-200" />
+                  <ChevronRight className="w-4 h-4 text-caramel-200" />
                 </button>
               </div>
 
@@ -270,7 +272,7 @@ export default function LeftNavigator() {
 
             {/* Mobile Footer */}
             <div className="pt-3 border-t border-slate-100 flex items-center justify-between px-1">
-              <span className="text-xs font-bold text-slate-600">TableHive Café</span>
+              <span className="text-xs font-bold text-slate-600">ConnectIQ Café</span>
               <span className="text-[10px] text-slate-400 font-mono">v1.0 • Social Dining</span>
             </div>
           </aside>

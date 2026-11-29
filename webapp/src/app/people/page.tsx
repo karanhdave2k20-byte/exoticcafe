@@ -53,6 +53,13 @@ export default function PeopleCountPage() {
     }
   }, [user]);
 
+  // Scroll to top on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, []);
+
   const handleSelectCount = (num: number) => {
     setCount(num);
   };
@@ -82,7 +89,7 @@ export default function PeopleCountPage() {
     await startTableSession(currentTableNo, finalNames, count);
 
     showToast(`Table #${currentTableNo} party registered with ${finalNames.length} guests! 🎉`, 'success');
-    router.push('/invite');
+    router.push('/preference');
   };
 
   const presetCounts = [
@@ -96,7 +103,7 @@ export default function PeopleCountPage() {
   return (
     <div className="max-w-4xl mx-auto w-full py-6 flex flex-col gap-6 animate-fade-in pb-16">
       <div className="flex items-center justify-between">
-        <BackButton href="/login" label="Back" />
+        <BackButton href={`/table/${currentTableNo}`} label={`Back to Table #${currentTableNo}`} />
       </div>
       <OnboardingStepper currentStep={3} />
 
@@ -194,7 +201,7 @@ export default function PeopleCountPage() {
                 onClick={handleFinish}
                 className="btn-primary flex-1 py-3.5 text-sm font-bold shadow-gold flex items-center justify-center gap-2 group"
               >
-                <span>Confirm & Invite Friends</span>
+                <span>Continue to Meeting Purpose</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

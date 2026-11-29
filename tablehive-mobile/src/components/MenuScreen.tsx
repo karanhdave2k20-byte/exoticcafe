@@ -64,7 +64,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black text-slate-900">TableHive Café</span>
+              <span className="text-xs font-black text-slate-900">ConnectIQ Café</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             </div>
             <p className="text-[11px] text-slate-600">
@@ -133,7 +133,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
         <span className="font-bold text-slate-800">
           {selectedCategory === 'All' ? 'All Dishes' : selectedCategory} ({filteredItems.length})
         </span>
-        <span className="text-[11px] text-brand-600 font-semibold">TableHive Freshly Made</span>
+        <span className="text-[11px] text-brand-600 font-semibold">ConnectIQ Freshly Made</span>
       </div>
 
       {/* Dishes Grid / List */}
@@ -179,7 +179,7 @@ export const MenuScreen: React.FC<MenuScreenProps> = ({
                 </div>
 
                 <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                  {item.desc || 'Artisanal recipe prepared fresh in TableHive kitchen.'}
+                  {item.desc || 'Artisanal recipe prepared fresh in ConnectIQ kitchen.'}
                 </p>
 
                 <div className="flex items-center justify-between mt-2">
